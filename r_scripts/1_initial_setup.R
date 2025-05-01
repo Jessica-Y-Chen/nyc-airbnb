@@ -61,7 +61,7 @@ graphic_1 <- p2 / p1 +
 graphic_1
 
 ggsave(
-  filename = here::here("plots/initial_distribution.png"),
+  filename = here("plots/initial_distribution.png"),
   plot = graphic_1,
   width = 5,
   height = 3.5
@@ -92,7 +92,7 @@ graphic_2 <- p2 / p1 +
 graphic_2
 
 ggsave(
-  filename = here::here("plots/log10_distribution.png"),
+  filename = here("plots/log10_distribution.png"),
   plot = graphic_2,
   width = 5,
   height = 3.5

@@ -36,26 +36,94 @@ citation-location: margin
 
 :::
 
+```{r}
+#| label: load-pkgs-data
+#| echo: false
+
+# load packages ----
+library(tidyverse)
+library(tidymodels)
+library(patchwork)
+library(here)
+library(knitr)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# set seed ----
+set.seed(567309)
+
+# load data ----
+airbnb_data <- read_csv(here("data/nyc_airbnb.csv"))
+```
+
+
 ## Prediction Problem
 
 Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
 
+This prediction problem is meaningful in both practical and exploratory ways. For hosts, having a data-informed way to set prices could increase bookings while staying competitive in the busy New York City short-term rental market. On the other hand, for potential guests, a clearer picture of what drives price differences could help them better evaluate their options and budget accordingly.
+
+As a group, this topic interests us as it relates to travel and spending. As college students on a budget, we often wonder whether certain listings are overpriced or underpriced relative to their amenities. Therefore, through this project, we hope to learn more.
+
 ## Data source
 
-We are using the **New York City Airbnb Open Data**^[Available on Kaggle: [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)]
+We are using the **New York City Airbnb Open Data**^[Available on Kaggle: [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
 ## Why this data
 
-Blah blah blah^[another footnote]
+```{r}
+#| label: tbl-initial-eda
+#| tbl-cap: Overview of Dataset Structure
+#| echo: false
+
+tibble(
+  `Total Observations` = nrow(airbnb_data),
+  `Total Variables` = ncol(airbnb_data),
+  `Numeric Variables` = airbnb_data %>% select(where(is.numeric)) %>% ncol(),
+  `Categorical Variables` = airbnb_data %>% select(where(is.character)) %>% ncol(),
+  `Missing Values` = sum(is.na(airbnb_data))
+) |>
+  kable()
+```
+
+@tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
 ## Data quality & complexity check
 
-Blah blah blah
+### Missingness
+
+```{r}
+#| label: tbl-missingness-eda
+#| tbl-cap: Missingness in Dataset
+#| echo: false
+
+tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missing Count` = sapply(airbnb_data, function(x) sum(is.na(x)))) %>% 
+  filter(`Missing Count` > 0) |>
+  kable()
+```
+
+In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing `last_review` and `reviews_per_month` will have to be imputed later on. 
+
+### Distribution of Target Variable
+
+![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](../plots/initial_distribution.png){#fig-initial-distribution}
+
+@fig-initial-distribution shows that `price` is highly skewed with a larger number of outliers. This is not that surprising given that we are dealing with housing prices which are notoriously skewed. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
+
+![Boxplot and density graph visualizing the distribution of Airbnb listing price after a logarithmic transformation](../plots/log10_distribution.png){#fig-log10-distribution}
+
+@fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout. 
 
 ## Potential data issues
 
-Blah blah blah
+Looking again at the original prices, some listings are priced unrealistically on both ends: $0 per night and $10,000 per night, which could distort model performance and cause issues especially with a logarithmic transformation. Furthermore, for variables such as `reviews_per_month` and `last_review`, missing values will have to be imputed.
 
 ## Misc
 
-Blah Blah
+A rough timeline for this final project:
+
+- **End of Week 6 or 7:** train and evaluate/compare models
+- **May 25:** Progress Memo #2
+- **End of Week 9:** final analysis and putting everything together for Executive Summary and Final Report
+- **June 4:** Early Submission Bonus
