@@ -36,9 +36,13 @@ citation-location: margin
 
 :::
 
+## Prediction Problem
+
+Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
+
 ## Data source
 
-Blah blah blah^[an example of footnote --- [content in margins](https://quarto.org/docs/blog/posts/2022-02-17-advanced-layout/)]
+We are using the **New York City Airbnb Open Data**^[Available on Kaggle: [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)]
 
 ## Why this data
 
