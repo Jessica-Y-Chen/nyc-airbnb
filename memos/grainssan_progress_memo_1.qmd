@@ -1,0 +1,57 @@
+---
+title: "Progress Memo 1"
+subtitle: |
+  | Final Project 
+  | Data Science 3 with R (STAT 301-3)
+author:
+  - name: Jessica Chen
+  - name: Indra Dalaisaikhan
+  - name: Gracie Kwon
+  - name: Evan Wong
+date: today
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    code-fold: false
+    link-external-newwindow: true
+
+execute:
+  warning: false
+
+from: markdown+emoji
+reference-location: margin
+citation-location: margin 
+---
+
+::: {.callout-tip icon=false}
+
+## Github Repo Link
+
+[grainssan's Github Repo Link](https://github.com/stat301-3-2025-spring/final-project-3-grainssan.git)
+
+:::
+
+## Data source
+
+Blah blah blah^[an example of footnote --- [content in margins](https://quarto.org/docs/blog/posts/2022-02-17-advanced-layout/)]
+
+## Why this data
+
+Blah blah blah^[another footnote]
+
+## Data quality & complexity check
+
+Blah blah blah
+
+## Potential data issues
+
+Blah blah blah
+
+## Misc
+
+Blah Blah
