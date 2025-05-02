@@ -46,7 +46,6 @@ p1 <- ggplot(airbnb_data, aes(price)) +
   theme(
     axis.text.y = element_blank(),
     axis.title.y = element_blank(),
-    axis.title.x = element_blank()
   )
 
 # boxplot
@@ -76,14 +75,12 @@ p1 <- ggplot(airbnb_data, aes(price)) +
   theme_minimal() +
   theme(
     axis.text.y = element_blank(),
-    axis.title.y = element_blank(),
-    axis.title.x = element_blank()
+    axis.title.y = element_blank()
   )
 
 p2 <- ggplot(airbnb_data, aes(price)) +
   geom_boxplot() + 
   scale_x_log10() +
-  xlab("log 10 of price") +
   theme_void()
 
 graphic_2 <- p2 / p1 + 
