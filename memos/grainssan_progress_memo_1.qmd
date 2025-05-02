@@ -68,7 +68,7 @@ As a group, this topic interests us as it relates to travel and spending. As col
 
 ## Data source
 
-We are using the **New York City Airbnb Open Data**^[Available on Kaggle: [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
+We are using the **New York City Airbnb Open Data**^[Available on Kaggle: [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
 ## Why this data
 
@@ -103,17 +103,17 @@ tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missin
   kable()
 ```
 
-In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing `last_review` and `reviews_per_month` will have to be imputed later on. 
+In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing from `last_review` and `reviews_per_month` will have to be imputed later on. 
 
 ### Distribution of Target Variable
 
 ![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](../plots/initial_distribution.png){#fig-initial-distribution}
 
-@fig-initial-distribution shows that `price` is highly skewed with a larger number of outliers. This is not that surprising given that we are dealing with housing prices which are notoriously skewed. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
+@fig-initial-distribution shows that `price` is severely right skewed with a large number of outliers. This is expected, given that we are dealing with housing prices that are notoriously skewed due to expensive and high-end listings in NYC that stretch the right tail of the distribution. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
 
 ![Boxplot and density graph visualizing the distribution of Airbnb listing price after a logarithmic transformation](../plots/log10_distribution.png){#fig-log10-distribution}
 
-@fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout. 
+@fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout the distribution. 
 
 ## Potential data issues
 
