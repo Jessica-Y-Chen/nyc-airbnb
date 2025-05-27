@@ -3254,6 +3254,7 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 <section id="analysis-plan" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-plan">Analysis Plan</h2>
 <p>The metric we will be using to assess our models will be <strong>root mean squared error (rmse)</strong>.</p>
+<p>The dataset, <code>airbnb_data</code>, was split into training and testing sets with a 75:25 proportion, using the transformed target variable, <code>price_log10</code>, as the strata. Additionally, for model tuning, we resampled using cross-validation with 5 folds and 3 repeats.</p>
 </section>
 <section id="misc" class="level2">
 <h2 class="anchored" data-anchor-id="misc">Misc</h2>

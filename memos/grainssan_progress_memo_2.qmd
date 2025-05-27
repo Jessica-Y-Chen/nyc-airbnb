@@ -123,6 +123,7 @@ Looking again at the original prices, some listings are priced unrealistically o
 
 The metric we will be using to assess our models will be **root mean squared error (rmse)**.
 
+The dataset, `airbnb_data`, was split into training and testing sets with a 75:25 proportion, using the transformed target variable, `price_log10`, as the strata. Additionally, for model tuning, we resampled using cross-validation with 5 folds and 3 repeats. 
 
 
 ## Misc
