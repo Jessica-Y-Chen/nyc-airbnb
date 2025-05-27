@@ -12,7 +12,11 @@
 <meta name="author" content="Evan Wong">
 <meta name="dcterms.date" content="2025-05-27">
 
+<<<<<<< HEAD
 <title>Progress Memo 1</title>
+=======
+<title>Progress Memo 2</title>
+>>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -3064,6 +3068,10 @@ vertical-align: -.125em;
   <li><a href="#distribution-of-target-variable" id="toc-distribution-of-target-variable" class="nav-link" data-scroll-target="#distribution-of-target-variable">Distribution of Target Variable</a></li>
   </ul></li>
   <li><a href="#potential-data-issues" id="toc-potential-data-issues" class="nav-link" data-scroll-target="#potential-data-issues">Potential data issues</a></li>
+<<<<<<< HEAD
+=======
+  <li><a href="#analysis-plan" id="toc-analysis-plan" class="nav-link" data-scroll-target="#analysis-plan">Analysis Plan</a></li>
+>>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
   <li><a href="#misc" id="toc-misc" class="nav-link" data-scroll-target="#misc">Misc</a></li>
   </ul>
 </nav>
@@ -3074,7 +3082,11 @@ vertical-align: -.125em;
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
+<<<<<<< HEAD
 <h1 class="title">Progress Memo 1</h1>
+=======
+<h1 class="title">Progress Memo 2</h1>
+>>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
 <p class="subtitle lead"></p><div class="line-block">Final Project<br>
 Data Science 3 with R (STAT 301-3)</div><p></p>
 </div>
@@ -3250,6 +3262,14 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 <h2 class="anchored" data-anchor-id="potential-data-issues">Potential data issues</h2>
 <p>Looking again at the original prices, some listings are priced unrealistically on both ends: $0 per night and $10,000 per night, which could distort model performance and cause issues especially with a logarithmic transformation. Furthermore, for variables such as <code>reviews_per_month</code> and <code>last_review</code>, missing values will have to be imputed.</p>
 </section>
+<<<<<<< HEAD
+=======
+<section id="analysis-plan" class="level2">
+<h2 class="anchored" data-anchor-id="analysis-plan">Analysis Plan</h2>
+<p>The metric we will be using to assess our models will be <strong>root mean squared error (rmse)</strong>.</p>
+<p>The dataset, <code>airbnb_data</code>, was split into training and testing sets with a 75:25 proportion, using the transformed target variable, <code>price_log10</code>, as the strata. Additionally, for model tuning, we resampled using cross-validation with 5 folds and 3 repeats.</p>
+</section>
+>>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
 <section id="misc" class="level2">
 <h2 class="anchored" data-anchor-id="misc">Misc</h2>
 <p>A rough timeline for this final project:</p>
