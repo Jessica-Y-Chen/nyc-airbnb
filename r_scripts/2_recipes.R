@@ -17,7 +17,11 @@ airbnb_recipe_null <- recipe(
   price_log10 ~ .,
   data = airbnb_train
 ) %>%
+<<<<<<< HEAD
   step_rm(price, last_review, name, host_name) %>%
+=======
+  step_rm(price, last_review, name, host_name, id, host_id) %>%
+>>>>>>> 730fce5 (removed some identifiers)
   step_impute_median(all_numeric_predictors()) %>%
   step_impute_mode(all_nominal_predictors()) %>%
   step_dummy(all_nominal_predictors()) %>%
