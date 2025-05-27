@@ -36,7 +36,7 @@ registerDoParallel(c1)
 # fit workflows/models ----
 lm_fit <- lm_wflow %>%
   fit_resamples(
-    resamples = melb_folds,
+    resamples = airbnb_folds,
     control = control_resamples(save_workflow = TRUE),
     metrics = metric_set(rmse, mae, rsq)
   )
