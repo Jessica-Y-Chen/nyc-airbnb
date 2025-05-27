@@ -26,22 +26,22 @@ lm_spec <-
 lm_wflow <-
   workflow() %>%
   add_model(lm_spec) %>%
-  add_recipe(melb_recipe_lm)
+  add_recipe(airbnb_recipe_lm)
 
 # parallel processing ----
-parallel::detectCores(logical = FALSE)
-c2 <- makePSOCKcluster(8)
-registerDoParallel(c2)
+ncores <- parallel::detectCores(logical = TRUE)
+c1 <- makePSOCKcluster(ncores)
+registerDoParallel(c1)
 
 # fit workflows/models ----
 lm_fit <- lm_wflow %>%
   fit_resamples(
     resamples = melb_folds,
-    control = keep_wflow,
-    metrics = my_metrics  
+    control = control_resamples(save_workflow = TRUE),
+    metrics = metric_set(rmse, mae, rsq)
   )
 
-stopCluster(c2)
+stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(lm_fit, file = here("results/lm_fit.rda"))
