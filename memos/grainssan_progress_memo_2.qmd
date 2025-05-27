@@ -121,6 +121,10 @@ Looking again at the original prices, some listings are priced unrealistically o
 
 ## Analysis Plan
 
+The metrics we will be using to assess our models will be **root mean squared error (rmse)**, **mean absolute error (mae)**, and **r-squared (r^2)**. 
+
+
+
 
 
 ## Misc
