@@ -12,6 +12,8 @@ model_results <- list(
 )
 
 # models rmse's mean and std err
-rmse_table <- map_dfr(model_results, ~collect_metrics(.x), .id = "model") %>%
+models_rmse <- map_dfr(model_results, ~collect_metrics(.x), .id = "model") %>%
   filter(.metric == "rmse") %>%
   select(model, mean, std_err)
+
+save(models_rmse, file = here("results/models_rmse.rda"))

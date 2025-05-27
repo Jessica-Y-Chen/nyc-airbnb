@@ -3064,10 +3064,8 @@ vertical-align: -.125em;
   <li><a href="#distribution-of-target-variable" id="toc-distribution-of-target-variable" class="nav-link" data-scroll-target="#distribution-of-target-variable">Distribution of Target Variable</a></li>
   </ul></li>
   <li><a href="#potential-data-issues" id="toc-potential-data-issues" class="nav-link" data-scroll-target="#potential-data-issues">Potential data issues</a></li>
-  <li><a href="#head" id="toc-head" class="nav-link" data-scroll-target="#head">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</a>
-  <ul>
   <li><a href="#analysis-plan" id="toc-analysis-plan" class="nav-link" data-scroll-target="#analysis-plan">Analysis Plan</a></li>
-  </ul></li>
+  <li><a href="#misc" id="toc-misc" class="nav-link" data-scroll-target="#misc">Misc</a></li>
   </ul>
 </nav>
 </div>
@@ -3253,27 +3251,39 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 <h2 class="anchored" data-anchor-id="potential-data-issues">Potential data issues</h2>
 <p>Looking again at the original prices, some listings are priced unrealistically on both ends: $0 per night and $10,000 per night, which could distort model performance and cause issues especially with a logarithmic transformation. Furthermore, for variables such as <code>reviews_per_month</code> and <code>last_review</code>, missing values will have to be imputed.</p>
 </section>
-<section id="head" class="level1">
-<h1>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</h1>
 <section id="analysis-plan" class="level2">
 <h2 class="anchored" data-anchor-id="analysis-plan">Analysis Plan</h2>
 <p>The metric we will be using to assess our models will be <strong>root mean squared error (rmse)</strong>.</p>
 <p>The dataset, <code>airbnb_data</code>, was split into training and testing sets with a 75:25 proportion, using the transformed target variable, <code>price_log10</code>, as the strata. Additionally, for model tuning, we resampled using cross-validation with 5 folds and 3 repeats.</p>
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<blockquote class="blockquote">
-<p>6de4b7e733f5c7741fc379de1622859a479b66a7 ## Misc</p>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
-</blockquote>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Table 3: Model RMSE Mean and Standard Error</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">model</th>
+<th style="text-align: right;">mean</th>
+<th style="text-align: right;">std_err</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">null</td>
+<td style="text-align: right;">0.3043037</td>
+<td style="text-align: right;">0.0006328</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">lm</td>
+<td style="text-align: right;">0.2062915</td>
+<td style="text-align: right;">0.0007892</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="misc" class="level2">
+<h2 class="anchored" data-anchor-id="misc">Misc</h2>
 <p>A rough timeline for this final project:</p>
 <ul>
 <li><strong>End of Week 6 or 7:</strong> train and evaluate/compare models</li>
@@ -3281,7 +3291,6 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 <li><strong>End of Week 9:</strong> final analysis and putting everything together for Executive Summary and Final Report</li>
 <li><strong>June 4:</strong> Early Submission Bonus</li>
 </ul>
-</section>
 </section>
 
 

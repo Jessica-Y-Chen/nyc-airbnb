@@ -119,16 +119,19 @@ In terms of missingness, we see that it is contained to four variables: `name`, 
 
 Looking again at the original prices, some listings are priced unrealistically on both ends: $0 per night and $10,000 per night, which could distort model performance and cause issues especially with a logarithmic transformation. Furthermore, for variables such as `reviews_per_month` and `last_review`, missing values will have to be imputed.
 
-<<<<<<< HEAD
-=======
 ## Analysis Plan
 
 The metric we will be using to assess our models will be **root mean squared error (rmse)**.
 
 The dataset, `airbnb_data`, was split into training and testing sets with a 75:25 proportion, using the transformed target variable, `price_log10`, as the strata. Additionally, for model tuning, we resampled using cross-validation with 5 folds and 3 repeats. 
 
+```{r, echo=FALSE}
+load(here::here("results/models_rmse.rda"))
+models_rmse %>% 
+  knitr::kable(caption = "Table 3: Model RMSE Mean and Standard Error")
+```
 
->>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
+
 ## Misc
 
 A rough timeline for this final project:
