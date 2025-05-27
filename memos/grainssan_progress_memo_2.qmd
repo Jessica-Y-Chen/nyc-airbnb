@@ -1,9 +1,5 @@
 ---
-<<<<<<< HEAD
-title: "Progress Memo 1"
-=======
 title: "Progress Memo 2"
->>>>>>> 6de4b7e733f5c7741fc379de1622859a479b66a7
 subtitle: |
   | Final Project 
   | Data Science 3 with R (STAT 301-3)
