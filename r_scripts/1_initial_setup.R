@@ -96,10 +96,16 @@ ggsave(
 )
 
 # add transformed target variable
+
 airbnb_data <- airbnb_data |>
   filter(price > 0) |>
   mutate(
-    price_log10 = log10(price)
+    price_log10 = log10(price),
+    days_since_last_review = if_else(
+      is.na(last_review),
+      NA_integer_,
+      as.integer(Sys.Date() - last_review)
+    )
   )
 
 # splitting & folds ----
