@@ -32,8 +32,8 @@ lm_wflow <-
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
 registerDoMC(cores = ncores) # for mac
-c1 <- makePSOCKcluster(ncores)
-registerDoParallel(c1)
+#c1 <- makePSOCKcluster(ncores)
+#registerDoParallel(c1)
 
 # fit workflows/models ----
 lm_fit <- lm_wflow %>%
@@ -43,7 +43,7 @@ lm_fit <- lm_wflow %>%
     metrics = metric_set(rmse, mae, rsq)
   )
 
-stopCluster(c1)
+# stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(lm_fit, file = here("results/lm_fit.rda"))
