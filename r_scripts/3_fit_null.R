@@ -63,7 +63,7 @@ baseline_wflow <-
   add_recipe(airbnb_recipe_null)
 
 # parallel processing ----
-ncores <- parallel::detectCores(logical = FALSE)
+ncores <- parallel::detectCores(logical = TRUE)
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
