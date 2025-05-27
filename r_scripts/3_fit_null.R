@@ -6,7 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
-library(doMC)
+#library(doMC)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -33,7 +33,7 @@ null_wflow <-
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
-registerDoMC(cores = ncores) # for mac
+#registerDoMC(cores = ncores) # for mac
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
