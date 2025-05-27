@@ -1,0 +1,56 @@
+# Final Project ----
+# Setup pre-processing/recipes
+
+# load packages ----
+library(tidyverse)
+library(tidymodels)
+library(here)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# load objects
+load(here("data/airbnb_train.rda"))
+
+# build null recipe ----
+airbnb_recipe_null <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_zv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())
+
+# check recipe
+airbnb_recipe_null %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  head()
+
+# build lm recipe ----
+airbnb_recipe_lm <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, id, name, last_review) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_interact(~ reviews_per_month:availability_365) %>%
+  step_interact(~ reviews_per_month:number_of_reviews) %>%
+  step_zv(all_predictors()) %>%
+  step_normalize(all_predictors()) 
+
+# check recipe
+airbnb_recipe_lm %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  view()
+
+# save/write out recipe ----
+save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
+save(airbnb_recipe_lm, file = here("recipes/airbnb_recipe_lm.rda"))
+
