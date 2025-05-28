@@ -10,15 +10,11 @@ library(doParallel)
 # Handle conflicts
 tidymodels_prefer()
 
-# parallel processing ----
-num_cores <- parallel::detectCores(logical = TRUE)
-registerDoMC(cores = num_cores)
-
 # load resamples ----
 load(here("data/airbnb_folds.rda"))
 
 # load preprocessing/recipe ----
-load(here("recipes/recipe_lasso.rda"))
+load(here("recipes/airbnb_recipe_lm.rda"))
 
 # model specifications ----
 svm_poly_model <- svm_poly(
@@ -32,7 +28,7 @@ svm_poly_model <- svm_poly(
 # define workflows ----
 svm_poly_workflow <- workflow() |>
   add_model(svm_poly_model) |>
-  add_recipe(recipe_lasso)
+  add_recipe(airbnb_recipe_lm)
 
 # hyperparameter tuning values ----
 svm_poly_params <- extract_parameter_set_dials(svm_poly_model)
@@ -49,7 +45,7 @@ registerDoParallel(c1)
 # fit workflow/model ----
 tune_svm_poly <- svm_poly_workflow |>
   tune_grid(
-    resamples = rideshare_folds,
+    resamples = airbnb_folds,
     grid = svm_poly_grid,
     control = control_grid(save_workflow = TRUE),
     metrics = metric_set(rmse, mae, rsq)
