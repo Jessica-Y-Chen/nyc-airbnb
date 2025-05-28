@@ -8,7 +8,8 @@ library(purrr)
 # collect models
 model_results <- list(
   null = null_fit,
-  lm = lm_fit
+  lm = lm_fit,
+  en = en_tuned
 )
 
 # models rmse's mean and std err
