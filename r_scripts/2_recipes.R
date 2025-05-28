@@ -50,6 +50,27 @@ airbnb_recipe_lm %>%
   bake(new_data = NULL) %>%
   view()
 
+
+# build bt recipe ----
+airbnb_recipe_bt <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_interact(~ reviews_per_month:availability_365) %>%
+  step_interact(~ reviews_per_month:number_of_reviews) %>%
+  step_zv(all_predictors())
+
+# check recipe
+airbnb_recipe_bt %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  view()
+
 # save/write out recipe ----
 save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
 save(airbnb_recipe_lm, file = here("recipes/airbnb_recipe_lm.rda"))
+save(airbnb_recipe_bt, file = here("recipes/airbnb_recipe_bt.rda"))
