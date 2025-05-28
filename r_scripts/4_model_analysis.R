@@ -2,14 +2,30 @@
 # rmse from baseline (null) and linear regression
 
 # load packages ----
-library(dplyr)
-library(purrr)
+library(tidyverse)
+library(tidymodels)
+library(here)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# load trained/fitted results ----
+list.files(
+  here("results/"),
+  pattern = ".rda",
+  full.names = TRUE
+) |>
+  map(
+    load,
+    envir = .GlobalEnv
+  )
 
 # collect models
 model_results <- list(
   null = null_fit,
   lm = lm_fit,
-  en = en_tuned
+  en = en_tuned,
+  bt = bt_tuned
 )
 
 # models rmse's mean and std err
