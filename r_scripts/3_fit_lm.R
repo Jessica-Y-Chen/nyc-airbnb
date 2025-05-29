@@ -47,3 +47,4 @@ lm_fit <- lm_wflow %>%
 
 # write out results (fitted/trained workflows) ----
 save(lm_fit, file = here("results/lm_fit.rda"))
+
