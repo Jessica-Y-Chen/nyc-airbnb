@@ -32,7 +32,6 @@ registerDoParallel(c1)
 ensemble_fit <- stacks() %>%
   add_candidates(lm_fit) %>%
   add_candidates(en_tuned) %>%
-  add_candidates(lm_fit) %>%
   add_candidates(bt_tuned) %>%
   blend_predictions() %>%
   fit_members()
