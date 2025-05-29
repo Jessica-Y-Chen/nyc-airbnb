@@ -14,7 +14,7 @@ tidymodels_prefer()
 load(here("data/airbnb_folds.rda"))
 
 # load preprocessing/recipe ----
-load(here("recipes/airbnb_recipe_lm.rda"))
+load(here("recipes/airbnb_recipe_svm.rda"))
 
 # model specifications ----
 svm_rbf_model <- svm_rbf(
@@ -27,7 +27,7 @@ svm_rbf_model <- svm_rbf(
 # define workflows ----
 svm_rbf_workflow <- workflow() |>
   add_model(svm_rbf_model) |>
-  add_recipe(airbnb_recipe_lm)
+  add_recipe(airbnb_recipe_svm)
 
 # hyperparameter tuning values ----
 svm_rbf_params <- extract_parameter_set_dials(svm_rbf_model)
