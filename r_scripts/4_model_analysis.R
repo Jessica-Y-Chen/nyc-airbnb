@@ -22,6 +22,7 @@ list.files(
 
 # collect models
 model_results <- list(
+  baseline = baseline_fit,
   null = null_fit,
   lm = lm_fit,
   en = en_tuned,
