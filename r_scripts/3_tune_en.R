@@ -51,12 +51,14 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflow/model ----
-en_tuned <-
-  en_wflow %>%
+en_tuned <- en_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
     grid = en_grid,
-    control = control_resamples(save_workflow = TRUE),
+    control = control_resamples(
+      save_pred = TRUE,
+      save_workflow = TRUE
+    ),
     metrics = metric_set(rmse, mae, rsq)
   )
 
@@ -64,3 +66,6 @@ stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(en_tuned, file = here("results/en_tuned.rda"))
+
+
+beepr::beep(8)
