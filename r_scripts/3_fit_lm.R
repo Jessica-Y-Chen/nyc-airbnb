@@ -39,7 +39,10 @@ registerDoMC(cores = ncores) # for mac
 lm_fit <- lm_wflow %>%
   fit_resamples(
     resamples = airbnb_folds,
-    control = control_resamples(save_workflow = TRUE),
+    control = control_resamples(
+      save_workflow = TRUE,
+      save_pred = TRUE
+      ),
     metrics = metric_set(rmse, mae, rsq)
   )
 
@@ -47,4 +50,3 @@ lm_fit <- lm_wflow %>%
 
 # write out results (fitted/trained workflows) ----
 save(lm_fit, file = here("results/lm_fit.rda"))
-
