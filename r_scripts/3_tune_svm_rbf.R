@@ -1,25 +1,20 @@
-# L03 Variable Selection ----
-# Define and fit svm radial basis function to the lasso recipe
+# Final Project ----
+# Define and fit svm radial
 
 # Load package(s) ----
 library(tidyverse)
 library(tidymodels)
 library(here)
-library(tictoc)
-library(doMC)
+library(doParallel)
 
 # Handle conflicts
 tidymodels_prefer()
 
-# parallel processing ----
-num_cores <- parallel::detectCores(logical = TRUE)
-registerDoMC(cores = num_cores)
-
 # load resamples ----
-load(here("data-splitting/rideshare_folds.rda"))
+load(here("data/airbnb_folds.rda"))
 
 # load preprocessing/recipe ----
-load(here("recipes/recipe_lasso.rda"))
+load(here("recipes/airbnb_recipe_lm.rda"))
 
 # model specifications ----
 svm_rbf_model <- svm_rbf(
@@ -32,7 +27,7 @@ svm_rbf_model <- svm_rbf(
 # define workflows ----
 svm_rbf_workflow <- workflow() |>
   add_model(svm_rbf_model) |>
-  add_recipe(recipe_lasso)
+  add_recipe(airbnb_recipe_lm)
 
 # hyperparameter tuning values ----
 svm_rbf_params <- extract_parameter_set_dials(svm_rbf_model)
@@ -41,35 +36,23 @@ svm_rbf_params <- extract_parameter_set_dials(svm_rbf_model)
 svm_rbf_grid <- grid_space_filling(svm_rbf_params, size = 20)
 # svm_poly_grid_reg <- grid_regular(svm_poly_params, levels = 5)
 
-# fit workflow/model ----
-tic.clearlog() # clear log
-tic("SVM-rbf-rec1") # start clock
+# parallel processing ----
+ncores <- parallel::detectCores(logical = TRUE)
+c1 <- makePSOCKcluster(ncores)
+registerDoParallel(c1)
 
-# tuning code in here
-tune_svm_rbf_rec1 <- svm_rbf_workflow |>
+# fit workflow/model ----
+svm_rbf_tuned <- svm_rbf_workflow |>
   tune_grid(
-    resamples = rideshare_folds,
+    resamples = airbnb_folds,
     grid = svm_rbf_grid,
     control = control_grid(save_workflow = TRUE),
-    metrics = metric_set(rmse, mae)
+    metrics = metric_set(rmse, mae, rsq)
   )
 
-toc(log = TRUE) # stop clock
+stopCluster(c1)
 
-# Extract runtime info
-time_log <- tic.log(format = FALSE)
+# write out results (fitted/trained workflows) ----
+save(svm_rbf_tuned, file = here("results/svm_rbf_tuned.rda"))
 
-tictoc_svm_rbf_rec1 <- tibble(
-  model = time_log[[1]]$msg,
-  start_time = time_log[[1]]$tic,
-  end_time = time_log[[1]]$toc,
-  runtime = end_time - start_time
-)
-
-# write out results (fitted/trained workflows & runtime info) ----
-save(
-  tune_svm_rbf_rec1,
-  tictoc_svm_rbf_rec1,
-  file = here("results/tune_svm_rbf_rec1.rda")
-)
-
+beepr::beep(8)

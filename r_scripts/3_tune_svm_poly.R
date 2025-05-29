@@ -43,7 +43,7 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflow/model ----
-tune_svm_poly <- svm_poly_workflow |>
+svm_poly_tuned <- svm_poly_workflow |>
   tune_grid(
     resamples = airbnb_folds,
     grid = svm_poly_grid,
@@ -63,7 +63,7 @@ tune_svm_poly <- svm_poly_workflow |>
 
 stopCluster(c1)
 
-# write out results (fitted/trained workflows & runtime info) ----
-save(tune_svm_poly, file = here("results/tune_svm_poly.rda"))
+# write out results (fitted/trained workflows) ----
+save(svm_poly_tuned, file = here("results/svm_poly_tuned.rda"))
 
 beepr::beep(8)
