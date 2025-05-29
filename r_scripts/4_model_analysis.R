@@ -25,7 +25,8 @@ model_results <- list(
   null = null_fit,
   lm = lm_fit,
   en = en_tuned,
-  bt = bt_tuned
+  bt = bt_tuned, 
+  mars = mars_tuned
 )
 
 # models rmse's mean and std err

@@ -82,7 +82,25 @@ airbnb_recipe_mars <- recipe(
   step_zv(all_predictors())
 
 # check recipe
-airbnb_recipe_bt %>%
+airbnb_recipe_mars %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  view()
+
+# build mars recipe v2 ----
+airbnb_recipe_mars_v2 <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors(), -all_outcomes(), one_hot = TRUE) %>%
+  step_zv(all_predictors())
+
+
+# check recipe
+airbnb_recipe_mars_v2 %>%
   prep() %>%
   bake(new_data = NULL) %>%
   view()
@@ -93,4 +111,5 @@ save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
 save(airbnb_recipe_lm, file = here("recipes/airbnb_recipe_lm.rda"))
 save(airbnb_recipe_bt, file = here("recipes/airbnb_recipe_bt.rda"))
 save(airbnb_recipe_mars, file = here("recipes/airbnb_recipe_mars.rda"))
+save(airbnb_recipe_mars_v2, file = here("recipes/airbnb_recipe_mars_v2.rda"))
 
