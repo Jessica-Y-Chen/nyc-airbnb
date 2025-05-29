@@ -6,6 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
+library(stacks)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -13,9 +14,38 @@ tidymodels_prefer()
 # set seed
 set.seed(765921)
 
-# load resamples/folds & controls ----
+# load data ----
 load(here("data/airbnb_folds.rda"))
 load(here("data/airbnb_train.rda"))
+load(here("results/bt_tuned.rda"))  
+load(here("results/en_tuned.rda"))  
+load(here("results/lm_fit.rda"))
 
-# load pre-processing/feature engineering/recipe ----
+# parallel 
+
+ncores <- parallel::detectCores(logical = TRUE)
+c1 <- makePSOCKcluster(ncores)
+registerDoParallel(c1)
+
+
+# fit ----
+ensemble_fit <- stacks() %>%
+  add_candidates(en_tuned) %>%
+  add_candidates(lm_fit) %>%
+  add_candidates(bt_tuned) %>%
+  blend_predictions() %>%
+  fit_members()
+
+stopCluster(c1)
+
+
+save(ensemble_fit, file = here("results/ensemble_fit.rda"))
+beepr::beep(8)
+
+
+
+
+
+
+
 
