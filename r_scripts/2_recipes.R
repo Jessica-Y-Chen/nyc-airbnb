@@ -143,6 +143,24 @@ airbnb_recipe_rf %>%
   bake(new_data = NULL) %>%
   view()
 
+# build knn recipe ----
+airbnb_recipe_knn <- recipe(
+  price_log10 ~ ., 
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_impute_median(all_numeric_predictors()) %>%              
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_other(all_nominal_predictors()) %>% 
+  step_dummy(all_nominal_predictors()) %>%
+  step_zv(all_predictors()) %>%
+  step_normalize(all_predictors())
+
+# check recipe
+airbnb_recipe_knn %>% 
+  prep() %>% 
+  bake(new_data = NULL)|>
+  glimpse()
 
 # save/write out recipe ----
 save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
@@ -152,3 +170,4 @@ save(airbnb_recipe_mars, file = here("recipes/airbnb_recipe_mars.rda"))
 save(airbnb_recipe_svm, file = here("recipes/airbnb_recipe_svm.rda"))
 save(airbnb_recipe_nn, file = here("recipes/airbnb_recipe_nn.rda"))
 save(airbnb_recipe_rf, file = here("recipes/airbnb_recipe_rf.rda"))
+save(airbnb_recipe_knn, file = here("recipes/airbnb_recipe_knn.rda"))
