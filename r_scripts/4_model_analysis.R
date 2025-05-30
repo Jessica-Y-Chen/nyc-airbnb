@@ -20,6 +20,7 @@ list.files(
     envir = .GlobalEnv
   )
 
+
 # collect models
 model_results <- list(
   baseline = baseline_fit,
@@ -29,7 +30,8 @@ model_results <- list(
   mars = mars_tuned, 
   nn = nn_tuned, 
   svm_poly = svm_poly_tuned,
-  svm_rbf = svm_rbf_tuned
+  svm_rbf = svm_rbf_tuned,
+  ensemble = ensemble_fit
 )
 
 # models rmse's mean and std err
