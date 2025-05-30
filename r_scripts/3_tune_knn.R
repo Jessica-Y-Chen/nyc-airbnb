@@ -18,4 +18,6 @@ load(here("data/airbnb_folds.rda"))
 load(here("data/airbnb_train.rda"))
 
 # load pre-processing/feature engineering/recipe ----
+load(here("recipes/airbnb_recipe_knn"))
 
+# model specifications ----
