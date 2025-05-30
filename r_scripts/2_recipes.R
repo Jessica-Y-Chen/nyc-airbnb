@@ -125,7 +125,7 @@ airbnb_recipe_nn %>%
   bake(new_data = NULL) %>%
   glimpse()
 
-# build rf recipe (maybe for refinement?) ----
+# build rf recipe ----
 airbnb_recipe_rf <- recipe(
   price_log10 ~ .,
   data = airbnb_train
@@ -141,7 +141,7 @@ airbnb_recipe_rf <- recipe(
 airbnb_recipe_rf %>%
   prep() %>%
   bake(new_data = NULL) %>%
-  glimpse()
+  view()
 
 
 # save/write out recipe ----
