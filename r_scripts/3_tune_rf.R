@@ -6,6 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
+library(ranger)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -18,7 +19,7 @@ load(here("data/airbnb_folds.rda"))
 load(here("data/airbnb_train.rda"))
 
 # load pre-processing/feature engineering/recipe ----
-load(here("recipes/airbnb_recipe_mars.rda"))
+load(here("recipes/airbnb_recipe_rf.rda"))
 
 # model specifications ----
 rf_spec <- rand_forest(
@@ -32,7 +33,7 @@ rf_spec <- rand_forest(
 # define workflows ----
 rf_wflow <- workflow() %>%
   add_model(rf_spec) %>%
-  add_recipe(airbnb_recipe_mars)
+  add_recipe(airbnb_recipe_rf)
 
 # hyperparameter tuning values ----
 rf_params <- hardhat::extract_parameter_set_dials(rf_spec) %>%

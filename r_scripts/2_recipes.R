@@ -151,4 +151,4 @@ save(airbnb_recipe_bt, file = here("recipes/airbnb_recipe_bt.rda"))
 save(airbnb_recipe_mars, file = here("recipes/airbnb_recipe_mars.rda"))
 save(airbnb_recipe_svm, file = here("recipes/airbnb_recipe_svm.rda"))
 save(airbnb_recipe_nn, file = here("recipes/airbnb_recipe_nn.rda"))
-
+save(airbnb_recipe_rf, file = here("recipes/airbnb_recipe_rf.rda"))
