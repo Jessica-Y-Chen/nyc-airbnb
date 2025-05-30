@@ -84,7 +84,7 @@ airbnb_recipe_mars <- recipe(
 airbnb_recipe_mars %>%
   prep() %>%
   bake(new_data = NULL) %>%
-  view()
+  glimpse()
 
 # build svm recipe ----
 airbnb_recipe_svm <- recipe(
@@ -121,6 +121,24 @@ airbnb_recipe_nn <- recipe(
 
 # check recipe
 airbnb_recipe_nn %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  glimpse()
+
+# build rf recipe (maybe for refinement?) ----
+airbnb_recipe_rf <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%         
+  step_impute_median(all_numeric_predictors()) %>%              
+  step_impute_mode(all_nominal_predictors()) %>%               
+  step_other(all_nominal_predictors()) %>%                      
+  step_dummy(all_nominal_predictors()) %>%                     
+  step_zv(all_predictors())
+
+# check recipe
+airbnb_recipe_rf %>%
   prep() %>%
   bake(new_data = NULL) %>%
   glimpse()

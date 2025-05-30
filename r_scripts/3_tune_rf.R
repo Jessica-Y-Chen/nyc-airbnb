@@ -6,6 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
+library(doMC)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -47,8 +48,9 @@ rf_grid <- grid_regular(rf_params, levels = 10)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
-c1 <- makePSOCKcluster(ncores)
-registerDoParallel(c1)
+registerDoMC(cores = ncores)
+# c1 <- makePSOCKcluster(ncores)
+# registerDoParallel(c1)
 
 # fit workflows/models ----
 rf_tuned <- rf_wflow |>
@@ -59,7 +61,7 @@ rf_tuned <- rf_wflow |>
     metrics = metric_set(rmse, mae, rsq)
   )
 
-stopCluster(c1)
+# stopCluster(c1)
 
 # Save tuned results ----
 save(rf_tuned, file = here("results/rf_tuned.rda"))
