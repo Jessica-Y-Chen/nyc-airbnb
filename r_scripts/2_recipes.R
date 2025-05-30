@@ -105,10 +105,33 @@ airbnb_recipe_svm %>%
   bake(new_data = NULL) %>%
   glimpse()
 
+# build nn recipe ----
+airbnb_recipe_nn <- recipe(
+  price_log10 ~ ., 
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_interact(~ reviews_per_month:availability_365) %>%
+  step_interact(~ reviews_per_month:number_of_reviews) %>%
+  step_zv(all_predictors()) %>%
+  step_normalize(all_numeric_predictors())   # ✅ NEW: Normalize numeric inputs
+
+# check recipe
+airbnb_recipe_nn %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  glimpse()
+
+
+
 # save/write out recipe ----
 save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
 save(airbnb_recipe_lm, file = here("recipes/airbnb_recipe_lm.rda"))
 save(airbnb_recipe_bt, file = here("recipes/airbnb_recipe_bt.rda"))
 save(airbnb_recipe_mars, file = here("recipes/airbnb_recipe_mars.rda"))
 save(airbnb_recipe_svm, file = here("recipes/airbnb_recipe_svm.rda"))
+save(airbnb_recipe_nn, file = here("recipes/airbnb_recipe_nn.rda"))
 

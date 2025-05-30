@@ -24,10 +24,10 @@ list.files(
 model_results <- list(
   baseline = baseline_fit,
   null = null_fit,
-  lm = lm_fit,
   en = en_tuned,
   bt = bt_tuned, 
   mars = mars_tuned, 
+  nn = nn_tuned
 )
 
 # models rmse's mean and std err
@@ -39,7 +39,8 @@ models_rmse <- map_dfr(model_results, function(mod) {
       filter(.metric == "rmse")
   }
 }, .id = "model") %>%
-  select(model, mean, std_err)
+  select(model, mean, std_err) %>%
+  arrange(mean)
 
 save(models_rmse, file = here("results/models_rmse.rda"))
 
