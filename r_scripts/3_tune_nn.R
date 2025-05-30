@@ -56,7 +56,7 @@ nn_tuned <- nn_wflow %>%
     resamples = airbnb_folds,
     grid = nn_grid,
     control = control_resamples(
-      save_pred = TRUE,        # Required for ensemble stacking
+      save_pred = TRUE,      
       save_workflow = TRUE
     ),
     metrics = metric_set(rmse, mae, rsq)
