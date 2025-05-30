@@ -31,11 +31,8 @@ model_results <- list(
   nn = nn_tuned, 
   svm_poly = svm_poly_tuned,
   svm_rbf = svm_rbf_tuned,
-<<<<<<< HEAD
-  knn = knn_tuned
-=======
+  knn = knn_tuned,
   ensemble = ensemble_fit
->>>>>>> b3ce0d1e49ac2c7e7c994daa0e286e6ebecef3d5
 )
 
 # models rmse's mean and std err
