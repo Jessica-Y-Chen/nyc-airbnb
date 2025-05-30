@@ -29,7 +29,8 @@ model_results <- list(
   mars = mars_tuned, 
   nn = nn_tuned, 
   svm_poly = svm_poly_tuned,
-  svm_rbf = svm_rbf_tuned
+  svm_rbf = svm_rbf_tuned,
+  knn = knn_tuned
 )
 
 # models rmse's mean and std err

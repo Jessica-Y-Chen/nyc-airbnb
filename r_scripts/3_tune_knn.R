@@ -5,7 +5,8 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
-library(doMC)
+library(doParallel)
+library(kknn)
 
 # handle common conflicts
 tidymodels_prefer()
