@@ -126,7 +126,6 @@ airbnb_recipe_nn %>%
   glimpse()
 
 
-
 # save/write out recipe ----
 save(airbnb_recipe_null, file = here("recipes/airbnb_recipe_null.rda"))
 save(airbnb_recipe_lm, file = here("recipes/airbnb_recipe_lm.rda"))
