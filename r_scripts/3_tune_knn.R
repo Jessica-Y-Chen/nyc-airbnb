@@ -37,7 +37,7 @@ knn_params <- hardhat::extract_parameter_set_dials(knn_spec)
 # no need to update parameters as neighbors has defaults
 
 # build the tuning grid 
-knn_grid <- grid_regular(knn_params, levels = 10)
+knn_grid <- grid_space_filling(knn_params, size = 20)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
@@ -50,7 +50,8 @@ knn_tuned <-
   tune_grid(
     resamples = airbnb_folds,
     grid = knn_grid,
-    control = control_grid(save_workflow = TRUE)
+    control = control_grid(save_workflow = TRUE),
+    metrics = metric_set(rmse, mae, rsq)
   )
 
 stopCluster(c1)

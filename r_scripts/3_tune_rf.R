@@ -6,7 +6,6 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
-library(ranger)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -44,11 +43,10 @@ rf_params <- hardhat::extract_parameter_set_dials(rf_spec) %>%
   )
 
 # build tuning grid
-rf_grid <- grid_regular(rf_params, levels = 10)
+rf_grid <- grid_space_filling(rf_params, size = 20)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
-
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
