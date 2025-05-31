@@ -30,7 +30,8 @@ model_results <- list(
   nn = nn_tuned, 
   svm_poly = svm_poly_tuned,
   svm_rbf = svm_rbf_tuned,
-  knn = knn_tuned
+  knn = knn_tuned,
+  rf = rf_tuned
   # ensemble = ensemble_fit
 )
 
