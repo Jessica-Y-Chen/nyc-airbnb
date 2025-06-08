@@ -6,7 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
-library(doParallel)
+library(tictoc)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -36,6 +36,9 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflows/models ----
+tic.clearlog() # clear log
+tic("LM: MODEL_SIMPLE") # start clock
+
 lm_fit <- lm_wflow %>%
   fit_resamples(
     resamples = airbnb_folds,
@@ -46,7 +49,19 @@ lm_fit <- lm_wflow %>%
     metrics = metric_set(rmse, mae, rsq)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_lm_simple <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
 stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
-save(lm_fit, file = here("results/lm_fit.rda"))
+save(lm_fit, tictoc_lm_simple, file = here("results/lm_fit.rda"))
