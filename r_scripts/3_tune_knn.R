@@ -7,6 +7,8 @@ library(tidymodels)
 library(here)
 library(doParallel)
 library(kknn)
+library(doMC)
+library(tictoc)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -41,10 +43,14 @@ knn_grid <- grid_space_filling(knn_params, size = 20)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
-c1 <- makePSOCKcluster(ncores)
-registerDoParallel(c1)
+#c1 <- makePSOCKcluster(ncores)
+#registerDoParallel(c1)
+registerDoMC(cores = ncores) # for mac
 
 # fit workflows/models ----
+tic.clearlog() # clear log
+tic("KNN: MODEL") # start clock
+
 knn_tuned <- 
   knn_wflow %>%
   tune_grid(
@@ -54,7 +60,19 @@ knn_tuned <-
     metrics = metric_set(rmse, mae, rsq)
   )
 
-stopCluster(c1)
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_knn <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+#stopCluster(c1)
 
 # write out results ----
 save(knn_tuned, file = here::here("results/knn_tuned.rda"))

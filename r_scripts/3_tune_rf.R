@@ -6,6 +6,8 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
+library(doMC)
+library(tictoc)
 
 # handle common conflicts
 tidymodels_prefer()
@@ -47,10 +49,14 @@ rf_grid <- grid_space_filling(rf_params, size = 20)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
-c1 <- makePSOCKcluster(ncores)
-registerDoParallel(c1)
+#c1 <- makePSOCKcluster(ncores)
+#registerDoParallel(c1)
+registerDoMC(cores = ncores) # for mac
 
 # fit workflows/models ----
+tic.clearlog() # clear log
+tic("RF: MODEL") # start clock
+
 rf_tuned <- rf_wflow |>
   tune_grid(
     resamples = airbnb_folds,
@@ -59,8 +65,19 @@ rf_tuned <- rf_wflow |>
     metrics = metric_set(rmse, mae, rsq)
   )
 
-stopCluster(c1)
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_rf <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+#stopCluster(c1)
 
 # Save tuned results ----
 save(rf_tuned, file = here("results/rf_tuned.rda"))
-
