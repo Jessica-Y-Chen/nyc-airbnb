@@ -34,7 +34,7 @@ svm_poly_workflow <- workflow() |>
 svm_poly_params <- extract_parameter_set_dials(svm_poly_model)
 
 # regular grid of size 5
-svm_poly_grid <- grid_space_filling(svm_poly_params, size = 20)
+svm_poly_grid <- grid_space_filling(svm_poly_params, size = 3)
 # svm_poly_grid_reg <- grid_regular(svm_poly_params, levels = 5)
 
 # parallel processing ----
