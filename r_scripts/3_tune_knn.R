@@ -56,7 +56,7 @@ knn_tuned <-
   tune_grid(
     resamples = airbnb_folds,
     grid = knn_grid,
-    control = control_grid(save_workflow = TRUE),
+    control = control_resamples(save_workflow = TRUE, save_pred = TRUE),
     metrics = metric_set(rmse, mae, rsq)
   )
 

@@ -61,7 +61,7 @@ rf_tuned <- rf_wflow |>
   tune_grid(
     resamples = airbnb_folds,
     grid = rf_grid,
-    control = control_resamples(save_workflow = TRUE),
+    control = control_resamples(save_workflow = TRUE, save_pred = TRUE),
     metrics = metric_set(rmse, mae, rsq)
   )
 
