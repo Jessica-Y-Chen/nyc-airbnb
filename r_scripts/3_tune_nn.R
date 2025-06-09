@@ -4,7 +4,7 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
-library(nnet)
+library(tictoc)
 library(doParallel)
 
 # Handle conflicts
@@ -51,19 +51,34 @@ nn_grid <- grid_regular(
 )
 
 # Fit model with resamples ----
+tic.clearlog() # clear log
+tic("Neural Network") # start clock
+
 nn_tuned <- nn_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
     grid = nn_grid,
-    control = control_resamples(
+    control = control_grid(
       save_pred = TRUE,      
       save_workflow = TRUE
     ),
     metrics = metric_set(rmse, mae, rsq)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_nn_tuned <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
 # Stop parallel backend ----
 stopCluster(cl)
 
 # Save tuned results ----
-save(nn_tuned, file = here("results/nn_tuned.rda"))
+save(nn_tuned, tictoc_nn_tuned, file = here("results/nn_tuned.rda"))
