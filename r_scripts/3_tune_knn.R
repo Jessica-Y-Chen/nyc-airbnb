@@ -75,4 +75,4 @@ tictoc_knn <- tibble(
 #stopCluster(c1)
 
 # write out results ----
-save(knn_tuned, file = here::here("results/knn_tuned.rda"))
+save(knn_tuned, tictoc_knn, file = here::here("results/knn_tuned.rda"))

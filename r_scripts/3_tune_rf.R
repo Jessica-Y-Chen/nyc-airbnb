@@ -80,4 +80,4 @@ tictoc_rf <- tibble(
 #stopCluster(c1)
 
 # Save tuned results ----
-save(rf_tuned, file = here("results/rf_tuned.rda"))
+save(rf_tuned, tictoc_rf, file = here("results/rf_tuned.rda"))
