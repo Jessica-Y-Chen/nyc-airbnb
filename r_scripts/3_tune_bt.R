@@ -5,6 +5,7 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
+library(tictoc)
 library(doParallel)
 
 # handle common conflicts
@@ -56,21 +57,32 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflows/models ----
-bt_tuned <- bt_wflow |>
+tic.clearlog() # clear log
+tic("Boosted Tree") # start clock
+
+bt_tuned <- bt_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
-    grid = bt_grid,
-    control = control_resamples(
+    control = control_grid(
       save_workflow = TRUE,
-      save_pred = TRUE 
+      save_pred = TRUE
     ),
     metrics = metric_set(rmse, mae, rsq)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_bt_tuned <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
 stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
-save(bt_tuned, file = here("results/bt_tuned.rda"))
-
-
-
+save(bt_tuned, tictoc_bt_tuned, file = here("results/bt_tuned.rda"))
