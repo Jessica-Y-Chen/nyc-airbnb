@@ -65,3 +65,4 @@ stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(lm_fit, tictoc_lm_simple, file = here("results/lm_fit.rda"))
+

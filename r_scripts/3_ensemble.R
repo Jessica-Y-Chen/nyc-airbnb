@@ -34,12 +34,14 @@ registerDoParallel(c1)
 tic.clearlog()
 tic("ENSEMBLE: MODEL_STACK")
 
-ensemble_fit <- stacks() %>%
+blend_penalty <- c(10^(-6:-1), 0.5, 1, 1.5, 2)
+
+ensemble_stack <- stacks() %>%
   add_candidates(nn_tuned) %>%
   add_candidates(lm_fit) %>%
   add_candidates(en_tuned) %>%
   add_candidates(bt_tuned) %>%
-  blend_predictions(control = control_stack_grid()) %>%
+  blend_predictions(penalty = blend_penalty, control = control_stack_grid()) %>%
   fit_members()
 
 toc(log = TRUE)
@@ -58,7 +60,7 @@ tictoc_ensemble <- tibble(
 stopCluster(c1)
 
 # save ensemble model ----
-save(ensemble_fit, tictoc_ensemble, file = here("results/ensemble_fit.rda"))
+save(ensemble_stack, tictoc_ensemble, file = here("results/ensemble_stack.rda"))
 
 beepr::beep(8)
 
