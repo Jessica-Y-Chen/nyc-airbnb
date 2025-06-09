@@ -5,6 +5,7 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
+library(tictoc)
 library(doParallel)
 
 # Handle conflicts
@@ -42,7 +43,11 @@ ncores <- parallel::detectCores(logical = TRUE)
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
-# fit workflow/model ----
+
+# fit workflows/models ----
+tic.clearlog() # clear log
+tic("SVM POLY") # start clock
+
 svm_poly_tuned <- svm_poly_workflow |>
   tune_grid(
     resamples = airbnb_folds,
@@ -50,6 +55,18 @@ svm_poly_tuned <- svm_poly_workflow |>
     control = control_grid(save_workflow = TRUE),
     metrics = metric_set(rmse, mae, rsq)
   )
+
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_svm_poly <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
 
 # Tuning/fitting ----
 # svm_res <-
@@ -64,6 +81,6 @@ svm_poly_tuned <- svm_poly_workflow |>
 stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
-save(svm_poly_tuned, file = here("results/svm_poly_tuned.rda"))
+save(svm_poly_tuned, tictoc_svm_poly, file = here("results/svm_poly_tuned.rda"))
 
 beepr::beep(8)

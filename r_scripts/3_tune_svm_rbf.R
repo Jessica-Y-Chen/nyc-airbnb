@@ -41,7 +41,10 @@ ncores <- parallel::detectCores(logical = TRUE)
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
-# fit workflow/model ----
+# fit workflows/models ----
+tic.clearlog() # clear log
+tic("SVM RBF") # start clock
+
 svm_rbf_tuned <- svm_rbf_workflow |>
   tune_grid(
     resamples = airbnb_folds,
@@ -50,9 +53,31 @@ svm_rbf_tuned <- svm_rbf_workflow |>
     metrics = metric_set(rmse, mae, rsq)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_svm_rbf <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+# Tuning/fitting ----
+# svm_res <-
+#   svm_wflow |>
+#   tune_grid(
+#     resamples = wildfires_folds,
+#     grid = svm_grid,
+# # if using in ensemble
+#     control = stacks::control_stack_grid()
+#   )
+
 stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
-save(svm_rbf_tuned, file = here("results/svm_rbf_tuned.rda"))
+save(svm_rbf_tuned, tictoc_svm_poly, file = here("results/svm_rbf_tuned.rda"))
 
 beepr::beep(8)

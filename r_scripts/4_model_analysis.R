@@ -49,3 +49,25 @@ models_rmse <- map_dfr(model_results, function(mod) {
 
 save(models_rmse, file = here("results/models_rmse.rda"))
 
+# metrics
+get_metrics <- function(tuned_result, runtime_data, model_name) {
+  best <- show_best(tuned_result, metric = "accuracy", n = 1)
+  
+  tibble(
+    model = model_name,
+    accuracy = best$mean,
+    std_err = best$std_err,
+    runtime_sec = runtime_data$runtime
+  )
+}
+
+# results_tbl <- bind_rows(
+#   get_metrics(tune_mars_basic, tictoc_mars_basic, "MARS", "Kitchen Sink"),
+#   get_metrics(tune_mars_fe, tictoc_mars_fe, "MARS", "Feature Engineered"),
+# ) |>
+#   arrange(-accuracy)
+# 
+# save(results_tbl, file = here("results/results_tbl.rda"))
+
+
+
