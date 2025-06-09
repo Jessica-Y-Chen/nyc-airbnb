@@ -5,7 +5,7 @@
 library(tidyverse)
 library(tidymodels)
 library(here)
-library(nnet)
+library(tictoc)
 library(doParallel)
 library(tictoc)
 
@@ -47,6 +47,7 @@ nn_grid <- grid_regular(
   )
 )
 
+<<<<<<< HEAD
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
 c2 <- makePSOCKcluster(ncores)
@@ -55,19 +56,30 @@ registerDoParallel(c2)
 # fit workflow/model ----
 tic.clearlog()
 tic("NN: MODEL_SIMPLE")
+=======
+# Fit model with resamples ----
+tic.clearlog() # clear log
+tic("Neural Network") # start clock
+>>>>>>> 5e8472e55ee93c0426da4d2f1770dbdeaba66e23
 
 nn_tuned <- nn_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
     grid = nn_grid,
+<<<<<<< HEAD
     control = control_resamples(
       save_pred = TRUE,
+=======
+    control = control_grid(
+      save_pred = TRUE,      
+>>>>>>> 5e8472e55ee93c0426da4d2f1770dbdeaba66e23
       save_workflow = TRUE
     ),
     metrics = metric_set(rmse, mae, rsq)
   )
 
 toc(log = TRUE)
+<<<<<<< HEAD
 
 # extract runtime info
 time_log <- tic.log(format = FALSE)
@@ -86,3 +98,21 @@ stopCluster(c2)
 save(nn_tuned, tictoc_nn_simple, file = here("results/nn_tuned.rda"))
 
 beepr::beep(8)
+=======
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_nn_tuned <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+# Stop parallel backend ----
+stopCluster(cl)
+
+# Save tuned results ----
+save(nn_tuned, tictoc_nn_tuned, file = here("results/nn_tuned.rda"))
+>>>>>>> 5e8472e55ee93c0426da4d2f1770dbdeaba66e23
