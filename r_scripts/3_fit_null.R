@@ -6,6 +6,7 @@ library(tidyverse)
 library(tidymodels)
 library(here)
 library(doParallel)
+library(tictoc)
 #library(doMC)
 
 # handle common conflicts
@@ -38,6 +39,9 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflow/model ----
+tic.clearlog() # clear log
+tic("NULL: MODEL") # start clock
+
 null_fit <-
   null_wflow %>%
   fit_resamples(
@@ -45,10 +49,22 @@ null_fit <-
     control = control_resamples(save_workflow = TRUE)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_null <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
 stopCluster(c1)
 
 # write out results ----
-save(null_fit, file = here("results/null_fit.rda"))
+save(null_fit, tictoc_null, file = here("results/null_fit.rda"))
 
 # Baseline ----
 
@@ -70,6 +86,9 @@ c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
 # fit workflow/model ----
+tic.clearlog() # clear log
+tic("BASELINE: MODEL") # start clock
+
 baseline_fit <-
   baseline_wflow %>%
   fit_resamples(
@@ -77,7 +96,19 @@ baseline_fit <-
     control = control_resamples(save_workflow = TRUE)
   )
 
+toc(log = TRUE)
+
+# Extract runtime info
+time_log <- tic.log(format = FALSE)
+
+tictoc_baseline <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
 stopCluster(c1)
 
 # write out results ----
-save(baseline_fit, file = here("results/baseline_fit.rda"))
+save(baseline_fit, tictoc_baseline, file = here("results/baseline_fit.rda"))

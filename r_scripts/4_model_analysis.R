@@ -24,9 +24,15 @@ list.files(
 model_results <- list(
   baseline = baseline_fit,
   null = null_fit,
-  lm = lm_fit,
   en = en_tuned,
-  bt = bt_tuned
+  bt = bt_tuned, 
+  mars = mars_tuned, 
+  nn = nn_tuned, 
+  svm_poly = svm_poly_tuned,
+  svm_rbf = svm_rbf_tuned,
+  knn = knn_tuned,
+  rf = rf_tuned
+  # ensemble = ensemble_fit
 )
 
 # models rmse's mean and std err
@@ -34,11 +40,12 @@ models_rmse <- map_dfr(model_results, function(mod) {
   if (inherits(mod, "tune_results")) {
     show_best(mod, metric = "rmse", n = 1)
   } else {
-    collect_metrics(mod) %>%
+    collect_metrics(mod) %>% 
       filter(.metric == "rmse")
   }
 }, .id = "model") %>%
-  select(model, mean, std_err)
+  select(model, mean, std_err) %>%
+  arrange(mean)
 
 save(models_rmse, file = here("results/models_rmse.rda"))
 
