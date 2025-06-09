@@ -7,11 +7,12 @@ library(tidymodels)
 library(here)
 library(doParallel)
 library(stacks)
+library(tictoc)
 
-# handle common conflicts
+# handle common conflicts ----
 tidymodels_prefer()
 
-# set seed
+# set seed ----
 set.seed(765921)
 
 # load data ----
@@ -20,35 +21,47 @@ load(here("data/airbnb_train.rda"))
 load(here("data/airbnb_test.rda"))
 load(here("results/bt_tuned.rda"))  
 load(here("results/nn_tuned.rda"))  
+load(here("results/mars_tuned.rda"))  
 load(here("results/en_tuned.rda"))  
 load(here("results/lm_fit.rda"))
 
-# parallel 
-
+# parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
 c1 <- makePSOCKcluster(ncores)
 registerDoParallel(c1)
 
+# fit ensemble model ----
+tic.clearlog()
+tic("ENSEMBLE: MODEL_STACK")
 
-# fit ----
 ensemble_fit <- stacks() %>%
   add_candidates(nn_tuned) %>%
   add_candidates(lm_fit) %>%
   add_candidates(en_tuned) %>%
-  blend_predictions() %>%
+  add_candidates(bt_tuned) %>%
+  blend_predictions(control = control_stack_grid()) %>%
   fit_members()
 
+toc(log = TRUE)
+
+# extract runtime info ----
+time_log <- tic.log(format = FALSE)
+
+tictoc_ensemble <- tibble(
+  model = time_log[[1]]$msg,
+  start_time = time_log[[1]]$tic,
+  end_time = time_log[[1]]$toc,
+  runtime = end_time - start_time
+)
+
+# stop parallel backend ----
 stopCluster(c1)
 
+# save ensemble model ----
+save(ensemble_fit, tictoc_ensemble, file = here("results/ensemble_fit.rda"))
 
-save(ensemble_fit, file = here("results/ensemble_fit.rda"))
 beepr::beep(8)
 
-
+# generate predictions on test set ----
 ensemble_preds <- predict(ensemble_fit, new_data = test_data) %>%
   bind_cols(test_data)
-
-
-
-
-
