@@ -79,6 +79,6 @@ tictoc_svm_rbf <- tibble(
 stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
-save(svm_rbf_tuned, tictoc_svm_poly, file = here("results/svm_rbf_tuned.rda"))
+save(svm_rbf_tuned, tictoc_svm_rbf, file = here("results/svm_rbf_tuned.rda"))
 
 beepr::beep(8)
