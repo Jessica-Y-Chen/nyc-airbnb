@@ -182,7 +182,6 @@ airbnb_recipe_rf2 <- recipe(
   step_corr(all_numeric_predictors(), threshold = 0.9) %>%
   step_zv(all_predictors())
 
-
 airbnb_recipe_rf2 %>%
   prep() %>%
   bake(new_data = NULL) %>%
