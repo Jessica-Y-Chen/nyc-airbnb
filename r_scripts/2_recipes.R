@@ -166,7 +166,7 @@ airbnb_recipe_rf %>%
   view()
 
 # rf recipe improved
-airbnb_recipe_rf <- recipe(
+airbnb_recipe_rf2 <- recipe(
   price_log10 ~ .,
   data = airbnb_train
 ) %>%
@@ -177,8 +177,8 @@ airbnb_recipe_rf <- recipe(
   step_impute_mode(all_nominal_predictors()) %>%
   step_other(all_nominal_predictors(), threshold = 0.01) %>%
   step_dummy(all_nominal_predictors()) %>%
-  step_interact(~ reviews_per_month:availability_365) %>%
-  step_interact(~ reviews_per_month:number_of_reviews) %>%
+#  step_interact(~ reviews_per_month:availability_365) %>% # remove step_interact per prof kuyper
+#  step_interact(~ reviews_per_month:number_of_reviews) %>% # remove step_interact per prof kuyper
   step_corr(all_numeric_predictors(), threshold = 0.9) %>%
   step_zv(all_predictors())
 
