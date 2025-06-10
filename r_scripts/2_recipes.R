@@ -171,8 +171,8 @@ airbnb_recipe_rf2 <- recipe(
   data = airbnb_train
 ) %>%
   step_rm(price, last_review, name, host_name, id) %>%
-  step_unknown(all_nominal_predictors()) %>%
   step_novel(all_nominal_predictors()) %>%
+  step_unknown(all_nominal_predictors()) %>%
   step_impute_median(all_numeric_predictors()) %>%
   step_impute_mode(all_nominal_predictors()) %>%
   step_other(all_nominal_predictors(), threshold = 0.01) %>%
