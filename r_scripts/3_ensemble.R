@@ -1,5 +1,5 @@
 # Final Project ----
-# Define and fit ensemble model
+# Define and fit ensemble model now includes rf as well
 
 # load packages ----
 library(tidyverse)
@@ -24,6 +24,8 @@ load(here("results/nn_tuned.rda"))
 load(here("results/mars_tuned.rda"))  
 load(here("results/en_tuned.rda"))  
 load(here("results/lm_fit.rda"))
+load(here("results/rf_tuned.rda"))
+
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
@@ -51,6 +53,7 @@ ensemble_stack <- stacks() %>%
   add_candidates(lm_fit) %>%
   add_candidates(en_tuned) %>%
   add_candidates(bt_tuned) %>%
+  add_candidates(rf_tuned) %>%
   blend_predictions(penalty = blend_penalty, control = control_stack_grid()) %>%
   fit_members()
 
