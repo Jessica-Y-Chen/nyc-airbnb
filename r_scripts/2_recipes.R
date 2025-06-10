@@ -70,6 +70,28 @@ airbnb_recipe_bt %>%
   bake(new_data = NULL) %>%
   view()
 
+#bt recipe improved ---- 
+airbnb_recipe_bt2 <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_novel(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_interact(~ reviews_per_month:availability_365) %>%
+  step_interact(~ reviews_per_month:number_of_reviews) %>%
+  step_zv(all_predictors())
+
+# check recipe
+airbnb_recipe_bt2 %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  view()
+
+
 # build mars recipe ----
 airbnb_recipe_mars <- recipe(
   price_log10 ~ .,
@@ -139,6 +161,29 @@ airbnb_recipe_rf <- recipe(
 
 # check recipe
 airbnb_recipe_rf %>%
+  prep() %>%
+  bake(new_data = NULL) %>%
+  view()
+
+# rf recipe improved
+airbnb_recipe_rf <- recipe(
+  price_log10 ~ .,
+  data = airbnb_train
+) %>%
+  step_rm(price, last_review, name, host_name, id) %>%
+  step_unknown(all_nominal_predictors()) %>%
+  step_novel(all_nominal_predictors()) %>%
+  step_impute_median(all_numeric_predictors()) %>%
+  step_impute_mode(all_nominal_predictors()) %>%
+  step_other(all_nominal_predictors(), threshold = 0.01) %>%
+  step_dummy(all_nominal_predictors()) %>%
+  step_interact(~ reviews_per_month:availability_365) %>%
+  step_interact(~ reviews_per_month:number_of_reviews) %>%
+  step_corr(all_numeric_predictors(), threshold = 0.9) %>%
+  step_zv(all_predictors())
+
+
+airbnb_recipe_rf2 %>%
   prep() %>%
   bake(new_data = NULL) %>%
   view()
