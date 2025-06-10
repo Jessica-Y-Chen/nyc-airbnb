@@ -36,6 +36,16 @@ tic("ENSEMBLE: MODEL_STACK")
 
 blend_penalty <- c(10^(-6:-1), 0.5, 1, 1.5, 2)
 
+
+ensemble_stack_blend = ensemble_stack <- stacks() %>%
+  add_candidates(nn_tuned) %>%
+  add_candidates(lm_fit) %>%
+  add_candidates(en_tuned) %>%
+  add_candidates(bt_tuned) %>%
+  blend_predictions(penalty = blend_penalty, control = control_stack_grid())
+
+save(ensemble_stack_blend, file = here("results/ensemble_stack_blend.rda"))
+
 ensemble_stack <- stacks() %>%
   add_candidates(nn_tuned) %>%
   add_candidates(lm_fit) %>%
