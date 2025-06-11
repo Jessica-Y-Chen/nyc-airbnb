@@ -1,6 +1,6 @@
 # Final Project ----
 # rmse from baseline (null) and linear regression
-
+# hi gracie see what happens when u pull also if ur adding the new models do it in a diff saved table thank u
 # load packages ----
 library(tidyverse)
 library(tidymodels)

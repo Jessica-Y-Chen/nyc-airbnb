@@ -21,10 +21,7 @@ load(here("data/airbnb_train.rda"))
 load(here("data/airbnb_test.rda"))
 load(here("results/bt2_tuned.rda"))  
 load(here("results/nn_tuned.rda"))  
-load(here("results/mars_tuned.rda"))  
-load(here("results/en_tuned.rda"))  
-load(here("results/lm_fit.rda"))
-load(here("results/"))
+load(here("results/rf_tuned_refined.rda"))
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
@@ -39,10 +36,8 @@ blend_penalty <- c(10^(-10:-1))
 
 ensemble_stack_blend2 = ensemble_stack <- stacks() %>%
   add_candidates(nn_tuned) %>%
-  add_candidates(lm_fit) %>%
-  add_candidates(en_tuned) %>%
   add_candidates(bt2_tuned) %>%
-  add_candidates() %>%
+  add_candidates(rf_tuned_refined) %>%
   blend_predictions(penalty = blend_penalty, control = control_stack_grid())
 
 save(ensemble_stack_blend2, file = here("results/ensemble_stack_blend2.rda"))
