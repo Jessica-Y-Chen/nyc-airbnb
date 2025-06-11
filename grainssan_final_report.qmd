@@ -33,47 +33,20 @@ citation-location: margin
 #| echo: false
 #| results: hide
 
-# load packages & data
+# load packages ----
 library(tidyverse)
 library(tidymodels)
-library(knitr)
+library(patchwork)
 library(here)
+library(knitr)
 
 # handle common conflicts
 tidymodels_prefer()
 
 # load necessary objects
-load(here("data/anxiety_data.rda"))
-load(here("data/anxiety_clean.rda"))
-load(here("data/anxiety_test.rda"))
+load(here("data/airbnb_data.rda"))
 
 # load trained/fitted results ----
-list.files(
-  here("results/"), 
-  pattern = ".rda", 
-  full.names = TRUE
-) |> 
-  map(
-    load, 
-    envir = .GlobalEnv
-  ) 
-
-# basic model training results ----
-model_results <- 
-  as_workflow_set(
-    bt = bt_tuned,
-    bt_refined = bt_tuned_refined,
-    rf = rf_tuned,
-    rf_refined = rf_tuned_refined,
-    en = en_tuned,
-    en_refined = en_tuned_refined,
-    knn = knn_tuned,
-    knn_refined = knn_tuned_refined,
-    lm = lm_fit,
-    lm_refined = lm_fit_refined,
-    null = null_fit,
-    nbayes = nbayes_fit
-  )
 ```
 
 ::: {.callout-tip icon=false}
@@ -97,13 +70,47 @@ As a group, this topic interests us as it relates to travel and spending. As col
 We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
 ```{r}
-#| label: tbl-clean-summary
-#| tbl-cap: Summary of each Variable After Cleaning
+#| label: tbl-initial-eda
+#| tbl-cap: Overview of Dataset Structure
 #| echo: false
 
-summary(anxiety_clean) |> kable()
-
+tibble(
+  `Total Observations` = nrow(airbnb_data),
+  `Total Variables` = ncol(airbnb_data),
+  `Numeric Variables` = airbnb_data %>% select(where(is.numeric)) %>% ncol(),
+  `Categorical Variables` = airbnb_data %>% select(where(is.character)) %>% ncol(),
+  `Missing Values` = sum(is.na(airbnb_data))
+) |>
+  kable()
 ```
+
+@tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
+
+## Data quality & complexity check
+
+### Missingness
+
+```{r}
+#| label: tbl-missingness-eda
+#| tbl-cap: Missingness in Dataset
+#| echo: false
+
+tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missing Count` = sapply(airbnb_data, function(x) sum(is.na(x)))) %>% 
+  filter(`Missing Count` > 0) |>
+  kable()
+```
+
+In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing from `last_review` and `reviews_per_month` will have to be imputed later on. 
+
+### Distribution of Target Variable
+
+![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](./plots/initial_distribution.png){#fig-initial-distribution}
+
+@fig-initial-distribution shows that `price` is severely right skewed with a large number of outliers. This is expected, given that we are dealing with housing prices that are notoriously skewed due to expensive and high-end listings in NYC that stretch the right tail of the distribution. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
+
+![Boxplot and density graph visualizing the distribution of Airbnb listing price after a logarithmic transformation](./plots/log10_distribution.png){#fig-log10-distribution}
+
+@fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout the distribution. 
 
 ## Methods
 
@@ -223,6 +230,7 @@ The following table summarizes the key metrics for the top-performing models, hi
 #| label: tbl-best-models
 #| tbl-cap: The Best of Each Model Ordered by Accuracy
 #| echo: false
+#| eval: false
 
 model_results |> 
   collect_metrics() |> 
@@ -253,6 +261,7 @@ model_results |>
 #| label: tbl-best-hyperparams
 #| tbl-cap: The Best Hyperparameters of Every Tuned Model 
 #| echo: false
+#| eval: false
 
 knn_metrics <- knn_tuned |>
   collect_metrics() |>
@@ -362,6 +371,7 @@ For the final model, the Random Forest model with `mtry = 1` and `min_n = 11` wa
 #| label: tbl-final-fit
 #| tbl-cap: Final Performance Metrics for Random Forest Model
 #| echo: false
+#| eval: false
 
 final_preds <- final_fit %>%
   predict(new_data = anxiety_test) %>%
@@ -392,6 +402,7 @@ Evidently, @tbl-final-fit shows that the model correctly classifies about 50.35%
 #| label: fig-conf-mat
 #| fig-cap: Confusion Matrix Heatmap for Random Forest Model
 #| echo: false
+#| eval: false
 
 final_preds |>
   mutate(
@@ -425,6 +436,7 @@ To determine whether building this predictive model was worth the effort, we can
 #| label: tbl-comparison
 #| tbl-cap: Final Random Forest Model Compared to Null Model
 #| echo: false
+#| eval: false
 
 final_metrics <- final_preds |> metrics(
   truth = Severity, 
@@ -466,14 +478,6 @@ Furthermore, given the small improvement, the effort of tuning different models 
 
 All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
 
-### Next Steps
-
-In terms of future work to further analyze and improve this model, the following steps could be taken:
-
-* Explore additional transformations, interactions, or non-linear relationships to enhance model performance.
-
-* Experiment with threshold tuning to maximize accuracy and other performance metrics to be more generalizable and applicable outside of this dataset. 
-
 ## References
 
 Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. [https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity](https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity?resource=download)^[This dataset has been deleted since first accessed.]
@@ -488,8 +492,6 @@ For generative AI use, I used it to troubleshoot when I ran into trouble trying 
 
 @fig-initial-distro graphs the initial distribution of the dataset, showing a normal distribution in how individuals rated the severity of their anxiety attack. 
 
-![Initial Distribution of Anxiety Attack Dataset](figures/initial_distribution.png){#fig-initial-distro}
-
 ### Missingness
 
 As seen in @tbl-missing, there are no missing values present in the dataset. Therefore, there is no reason to further impute or clean the data to address missingness specifically. 
@@ -498,6 +500,7 @@ As seen in @tbl-missing, there are no missing values present in the dataset. The
 #| label: tbl-missing
 #| tbl-cap: Number of Missing Values for each Variable
 #| echo: false
+#| eval: false
 
 colSums(is.na(anxiety_data)) |> kable()
 ```
@@ -510,6 +513,7 @@ colSums(is.na(anxiety_data)) |> kable()
 #| label: tbl-summary
 #| tbl-cap: Summary of each Variable
 #| echo: false
+#| eval: false
 
 summary(anxiety_data) |> kable()
 
@@ -531,6 +535,7 @@ The dataset appears to be in relatively good shape, as seen in @tbl-summary, tho
 #| label: fig-bt-autoplot
 #| fig-cap: Tuning Parameters for Boosted Tree Model
 #| echo: false
+#| eval: false
 
 autoplot(bt_tuned)
 ```
@@ -543,6 +548,7 @@ For the basic model shown in @fig-bt-autoplot, as `mtry` increases on the left, 
 #| label: fig-bt-refined-autoplot
 #| fig-cap: Tuning Parameters for Refined Boosted Tree Model
 #| echo: false
+#| eval: false
 
 autoplot(bt_tuned_refined)
 ```
@@ -555,6 +561,7 @@ Looking at the refined model shown in @fig-bt-refined-autoplot, the graphs for `
 #| label: fig-en-autoplot
 #| fig-cap: Tuning Parameters for Elastic Net Model
 #| echo: false
+#| eval: false
 
 autoplot(en_tuned)
 ```
@@ -567,6 +574,7 @@ autoplot(en_tuned)
 #| label: fig-en-refined-autoplot
 #| fig-cap: Tuning Parameters for Refined Elastic Net Model
 #| echo: false
+#| eval: false
 
 autoplot(en_tuned_refined)
 ```
@@ -579,6 +587,7 @@ autoplot(en_tuned_refined)
 #| label: fig-knn-autoplot
 #| fig-cap: Tuning Parameters for K-Nearest Neighbors Model
 #| echo: false
+#| eval: false
 
 autoplot(knn_tuned)
 ```
@@ -591,6 +600,7 @@ Looking at @fig-knn-autoplot, the steady increase in all three metrics suggest t
 #| label: fig-knn-refined-autoplot
 #| fig-cap: Tuning Parameters for Refined K-Nearest Neighbors Model
 #| echo: false
+#| eval: false
 
 autoplot(knn_tuned_refined)
 ```
@@ -603,6 +613,7 @@ Unlike @fig-knn-autoplot, @fig-knn-refined-autoplot shows a spike in all three m
 #| label: fig-rf-autoplot
 #| fig-cap: Tuning Parameters for Random Tree Model
 #| echo: false
+#| eval: false
 
 autoplot(rf_tuned)
 ```
@@ -617,6 +628,7 @@ In short, the model performs best when `mtry` is neither too low nor too high, b
 #| label: fig-rf-refined-autoplot
 #| fig-cap: Tuning Parameters for Refined Random Tree Model
 #| echo: false
+#| eval: false
 
 autoplot(rf_tuned_refined)
 ```

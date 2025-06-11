@@ -1,0 +1,710 @@
+---
+title: "Predicting Nightly Airbnb Rates in New York City: Final Report"
+subtitle: |
+  | Final Project 
+  | Data Science 3 with R (STAT 301-3)
+author:
+  - name: Jessica Chen
+  - name: Indra Dalaisaikhan
+  - name: Gracie Kwon
+  - name: Evan Wong
+date: today
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    code-fold: false
+    link-external-newwindow: true
+
+execute:
+  warning: false
+
+from: markdown+emoji
+reference-location: margin
+citation-location: margin 
+---
+
+```{r}
+#| label: load-pkg-data
+#| echo: false
+#| results: hide
+
+# load packages ----
+library(tidyverse)
+library(tidymodels)
+library(patchwork)
+library(here)
+library(knitr)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# load necessary objects
+load(here("data/airbnb_data.rda"))
+
+# load trained/fitted results ----
+```
+
+
+
+::: {.callout-tip icon=false}
+
+## Github Repo Link
+
+[grainssan's Github Repo Link](https://github.com/stat301-3-2025-spring/final-project-3-grainssan.git)
+
+:::
+
+## Introduction
+
+Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
+
+This prediction problem is meaningful in both practical and exploratory ways. For hosts, having a data-informed way to set prices could increase bookings while staying competitive in the busy New York City short-term rental market. On the other hand, for potential guests, a clearer picture of what drives price differences could help them better evaluate their options and budget accordingly.
+
+As a group, this topic interests us as it relates to travel and spending. As college students on a budget, we often wonder whether certain listings are overpriced or underpriced relative to their amenities. Therefore, through this project, we hope to learn more.
+
+## Data Overview
+
+We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
+
+
+
+```{r}
+#| label: tbl-initial-eda
+#| tbl-cap: Overview of Dataset Structure
+#| echo: false
+
+tibble(
+  `Total Observations` = nrow(airbnb_data),
+  `Total Variables` = ncol(airbnb_data),
+  `Numeric Variables` = airbnb_data %>% select(where(is.numeric)) %>% ncol(),
+  `Categorical Variables` = airbnb_data %>% select(where(is.character)) %>% ncol(),
+  `Missing Values` = sum(is.na(airbnb_data))
+) |>
+  kable()
+```
+
+
+
+@tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
+
+## Data quality & complexity check
+
+### Missingness
+
+
+
+```{r}
+#| label: tbl-missingness-eda
+#| tbl-cap: Missingness in Dataset
+#| echo: false
+
+tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missing Count` = sapply(airbnb_data, function(x) sum(is.na(x)))) %>% 
+  filter(`Missing Count` > 0) |>
+  kable()
+```
+
+
+
+In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing from `last_review` and `reviews_per_month` will have to be imputed later on. 
+
+### Distribution of Target Variable
+
+![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](./plots/initial_distribution.png){#fig-initial-distribution}
+
+@fig-initial-distribution shows that `price` is severely right skewed with a large number of outliers. This is expected, given that we are dealing with housing prices that are notoriously skewed due to expensive and high-end listings in NYC that stretch the right tail of the distribution. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
+
+![Boxplot and density graph visualizing the distribution of Airbnb listing price after a logarithmic transformation](./plots/log10_distribution.png){#fig-log10-distribution}
+
+@fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout the distribution. 
+
+## Methods
+
+### Data Splitting
+
+Given the substantial size of the dataset, I split the data into **75% training** and **25% testing**, which results in 8,999 observations for training and 3,001 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, I used a seed of 1824 for splitting my data. Without setting a seed, the splits and resampling would be random every time the code is run.
+
+### Assessment Metrics
+
+To measure model performance for this binary classification problem, I utilizied the following metrics:
+
+* **Accuracy**: the proportion of correct predictions across both classes
+
+* **Matthews correlation coefficient (MCC)**: a robust metric for imbalanced datasets as it accounts for all four combinations of the confusion matrix: True Positives, True Negatives, False Positives, and False Negatives
+
+* **F1 metric (F-score or F-measure)**: balances false positives and false negatives, especially useful if the dataset is imbalanced. 
+
+### Modeling Approach
+
+I used 10-fold cross-validation with 5 repeats to tune the hyperparameters of each model. The models evaluated include:
+
+* **Null Model (null)**: Predicts the most frequent class, serving as a benchmark for model comparison.
+
+* **Naive Bayes (nbayes)**: Assumes independence between features, serving as a basic classification model for model comparison.
+
+* **Logistic Regression (lm)**: Establishes a standard predictive baseline.
+
+* **Random Forest (rf)**: Captures complex relationships through decision tress.
+
+  - `trees = 1000`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
+
+  - `mtry`: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
+  
+  - `min_n`: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
+  
+  - Set seed to 765921 to ensure reproducibility.
+
+* **Boosted Tree (bt)**: Improves predictions by sequentially correcting errors.
+
+  - `trees = 1000`, `mtry`, and `min_n` make up this model as well.
+  
+  - `learn_rate`: Controls how much each new tree contributes to the final model in gradient boosting (smaller learning rate makes training slower but improves generalization).
+  
+  - Set seed to 765921 to ensure reproducibility.
+
+* **Elastic Net (en)**: Enhances feature selection by combining the benefits of Lasso and Ridge regularization.
+
+  - `penalty`: Determines the overall strength of regularization (lower values reduce regularization, allowing for more complex models).
+  
+  - `mixture`: Controls the balance between Lasso (`mixture = 1`) and Ridge (`mixture = 0`) regularization in terms of handling coefficients and removing variables.
+
+* **K-Nearest Neighbors (kNN or knn)**: Captures non-linear relationships between features by considering the distance between points.
+
+  - `neighbors`: The number of nearest neighbors used for making predictions (smaller value makes the model more sensitive to local patterns).
+  
+  - Set seed to 582 to ensure reproducibility.
+
+### Recipes/Pre-Processing 
+
+The following recipes were created for the models:
+
+**Basic Recipe for Logistic Regression, Baselines, and Elastic Net**
+
+For the basic recipe for the logistic regression model, baseline models, and elastic net model, I applied the following transformations:
+
+* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+
+* One-hot encoding: Categorical predictors were one-hot encoded to convert them into a format that machine learning algorithms can interpret.
+
+* Zero-variance: Features with zero variance were removed as they carry no useful information for prediction.
+
+**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+
+The advanced recipe incorporated **additional** steps to improve the model's ability to generalize:
+
+* Handling novel factor levels: This created a binary variable for any factor levels that were unseen during training, ensuring that the model can handle new categories in unseen data.
+
+* Correlation: Highly correlated numeric predictors (with a correlation above 0.8) were removed to reduce multicollinearity, which would negatively affect model performance.
+
+* Yeo-Johnson transformation: This was applied to the numeric predictors to normalize them, ensuring the data is more normally distributed.
+
+* Normalization: Numeric predictors were standardized to have zero mean and unit variance, which helps linear models perform better by reducing the influence of variables with large scales.
+
+* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture complex relationships between features that could affect the target outcome.
+
+**Basic Recipe for Boosted Tree, Random Forest, Nearest Neighbor**
+
+For the basic recipe for the tree-based models, I applied the following transformations:
+
+* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+
+* Zero-variance: Categorical predictors with zero variance were removed, ensuring only relevant information was fed into the models.
+
+* One-hot encoding: Categorical predictors were one-hot encoded, making them compatible with tree-based algorithms that require numeric inputs.
+
+**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+
+The advanced recipe for tree-based models incorporated **additional** steps to improve model performance:
+
+* Handling novel factor levels: Any unseen factor levels were handled by creating binary variables for new categories.
+
+* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture non-linear relationships between features and improve performance.
+
+All in all, these preprocessing steps and feature engineering transformations were crucial in preparing the dataset for the models and improving their predictive accuracy. Each step was thoughtfully tailored to the specific requirements of the models, ensuring the most relevant features were used while minimizing noise and multicollinearity.
+
+## Model Building & Selection
+
+### Assessment Metrics
+
+For this project, the primary evaluation metric used to compare model performance and determine the final model was **accuracy**. Given the binary classification task of predicting anxiety attack severity, accuracy was selected as the most appropriate metric to identify how well each model performs in distinguishing between high and low severity cases. Alongside this, **F-score** and **Matthews correlation coefficient (MCC)** were also calculated to provide a more comprehensive understanding of model performance.
+
+### Best Performing Model Results
+
+The following table summarizes the key metrics for the top-performing models, highlighting their accuracy, F-score, and MCC.
+
+
+
+```{r}
+#| label: tbl-best-models
+#| tbl-cap: The Best of Each Model Ordered by Accuracy
+#| echo: false
+#| eval: false
+
+model_results |> 
+  collect_metrics() |> 
+  select(wflow_id, .config, .metric, mean, std_err) |>
+  pivot_wider(names_from = .metric, values_from = c(mean, std_err)) |>
+  group_by(wflow_id) |> 
+  slice_max(mean_accuracy, n = 1) |>
+  slice_max(mean_f_meas, n = 1) |>
+  slice_max(mean_mcc, n = 1) |>
+  ungroup() |>
+  arrange(-mean_accuracy) |>
+  select(
+    model = wflow_id,
+    configuration = .config,
+    mean_accuracy,
+    std_err_accuracy,
+    mean_f_meas,
+    std_err_f_meas,
+    mean_mcc,
+    std_err_mcc
+  ) |>
+  kable(digits = 4)
+```
+
+
+
+@tbl-best-models shows that of all the models, the **Random Forest** model performed better than all other models though the Refined K-Nearest Neighbor model was close given the standard deviations and the means. To explore this more in detail, the table below shows the best combination of hyperparameters per model. 
+
+
+
+```{r}
+#| label: tbl-best-hyperparams
+#| tbl-cap: The Best Hyperparameters of Every Tuned Model 
+#| echo: false
+#| eval: false
+
+knn_metrics <- knn_tuned |>
+  collect_metrics() |>
+  select(neighbors, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+knn_metrics_refined <- knn_tuned_refined |>
+  collect_metrics() |>
+  select(neighbors, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+bind_rows(knn_metrics, knn_metrics_refined) |>
+  mutate(
+    model = c("Nearest Neighbor", "Refined Nearest Neighbor")) |>
+  rename(configuration = .config) |>
+  relocate(model) |>
+  arrange(-accuracy) |>
+  kable(digits = 4)
+
+en_metrics <- en_tuned |>
+  collect_metrics() |>
+  select(penalty, mixture, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+en_metrics_refined <- en_tuned_refined |>
+  collect_metrics() |>
+  select(penalty, mixture, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+bind_rows(en_metrics, en_metrics_refined) |>
+  mutate(model = c("Elastic Net", "Refined Elastic Net")) |>
+  rename(configuration = .config) |>
+  relocate(model) |>
+  arrange(-accuracy) |>
+  kable(digits = 4)
+
+bt_metrics <- bt_tuned |>
+  collect_metrics() |>
+  select(mtry, min_n, learn_rate, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+bt_metrics_refined <- bt_tuned_refined |>
+  collect_metrics() |>
+  select(mtry, min_n, learn_rate, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+bind_rows(bt_metrics, bt_metrics_refined) |>
+  mutate(model = c("Boosted Tree", "Refined Boosted Tree")) |>
+  rename(configuration = .config) |>
+  arrange(-accuracy) |>
+  relocate(model) |>
+  kable(digits = 4)
+
+rf_metrics <- rf_tuned |>
+  collect_metrics() |>
+  select(mtry, min_n, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+rf_metrics_refined <- rf_tuned_refined |>
+  collect_metrics() |>
+  select(mtry, min_n, .config, .metric, mean) |>
+  pivot_wider(names_from = .metric, values_from = mean) |>
+  arrange(-accuracy) |>
+  head(1)
+
+bind_rows(rf_metrics, rf_metrics_refined) |>
+  mutate(model = c("Random Forest", "Refined Random Forest")) |>
+  rename(configuration = .config) |>
+  arrange(-accuracy) |>
+  relocate(model) |>
+  kable(digits = 4)
+```
+
+
+
+To review and analyze the tuning parameters seen in @tbl-best-hyperparams:
+
+* Nearest Neighbor models were tuned by adjusting the number of `neighbors`. Both the basic and refined versions show similar F-measures but slightly different accuracy and MCC values, suggesting that small changes in the number of neighbors did not drastically impact model performance.
+
+* Elastic Net models had hyperparameters for `penalty` and `mixture.` Here, the refined version performed slightly worse in terms of accuracy and MCC. Here, `penalty` or regularization strength is lower in the refined model, which means less shrinkage in coefficients.
+
+* Boosted Tree models and Random Forest models showed some promising performance with the refined Boosted Tree model having the highest F-measure of 0.5407. These models did not necessarily benefit from further refinement, but the performance differences between the basic and refined versions were minimal.
+
+In terms of further exploration, further tuning could be explored, especially for the Elastic Net and Random Forest models as the hyperparameter configurations were either at the extremes or appeared to have small effects on performance. For the Random Forest and Boosted Tree models as well, adjusting `mtry`, `min_n`, and `learn_rate` with more granular steps may reveal further optimization. Lastly, for the Nearest Neighbor models, exploring a broader range of neighbor values might uncover better-performing configurations as well. 
+
+All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.
+
+## Final Model Analysis
+
+### Fitting the Final Model
+
+For the final model, the Random Forest model with `mtry = 1` and `min_n = 11` was used. Below, the performance of the final model on the test data will be assessed using the three metrics.
+
+
+
+```{r}
+#| label: tbl-final-fit
+#| tbl-cap: Final Performance Metrics for Random Forest Model
+#| echo: false
+#| eval: false
+
+final_preds <- final_fit %>%
+  predict(new_data = anxiety_test) %>%
+  bind_cols(anxiety_test |> select(Severity))
+
+f_meas_val <- f_meas(final_preds, truth = Severity, estimate = .pred_class)
+mcc_val <- mcc(final_preds, truth = Severity, estimate = .pred_class)
+
+final_preds |> metrics(
+  truth = Severity, 
+  estimate = .pred_class
+) |>
+  filter(!.metric %in% "kap") |>
+  bind_rows(f_meas_val, mcc_val) |>
+  rename(
+    Metric = .metric,
+    Estimator = .estimator,
+    Estimate = .estimate
+  ) |>
+  kable(digits = 4)
+```
+
+
+
+Evidently, @tbl-final-fit shows that the model correctly classifies about 50.35% of the instances, which is only marginally better than random guessing, which is 50% for a binary classification problem. Therefore, this suggests that the model does not provide a substantial improvement in predictability. In terms of the F1-score, the model balances precision and recall, meaning it does not strongly favor either metric. With a value of 0.4890, the model struggles to meaningfully distinguish between low-severity and high-severity anxiety attacks. Lastly, the MCC value should ideally be closer to 1 as the estimated value of 0.0069 suggests that the model has little to no predictive power beyond random guessing.
+
+### Model Performance Evaluation
+
+
+
+```{r}
+#| label: fig-conf-mat
+#| fig-cap: Confusion Matrix Heatmap for Random Forest Model
+#| echo: false
+#| eval: false
+
+final_preds |>
+  mutate(
+    Severity = recode(Severity, `0` = "Low\nSeverity", `1` = "High\nSeverity"),
+    .pred_class = recode(.pred_class, `0` = "Low\nSeverity", `1` = "High\nSeverity")
+  ) |> 
+  conf_mat(
+    truth = Severity, 
+    estimate = .pred_class
+  ) |>
+    autoplot(type = "heatmap")
+```
+
+
+
+@fig-conf-mat compares the predicted and actual classifications for the severity of anxiety attacks in a confusion matrix.
+
+* True Positives: The model correctly predicted `High Severity` for 713 cases. 
+
+* True Negatives: The model correctly predicted `Low Severity` for 798 cases. 
+
+* False Positives: The model incorrectly predicted `High Severity` for 784 `Low Severity` cases. 
+
+* False Negatives: The model incorrectly predicted `Low Severity` for 706 `High Severity` cases. 
+
+From this, we see that the model has similar errors in both directions as the high counts for false positives and false negatives suggest the model struggles to distinguish between low and high severity anxiety attacks. Interestingly enough, the numbers are relatively close across categories, implying the model is not significantly biased toward one class yet still fails to classify numerous cases correctly.
+
+### Comparison and Analysis
+
+To determine whether building this predictive model was worth the effort, we can compare its performance to the baseline null model. This model serves as a benchmark, often predicting the majority class or using random guessing.
+
+
+
+```{r}
+#| label: tbl-comparison
+#| tbl-cap: Final Random Forest Model Compared to Null Model
+#| echo: false
+#| eval: false
+
+final_metrics <- final_preds |> metrics(
+  truth = Severity, 
+  estimate = .pred_class
+) |>
+  filter(!.metric %in% "kap") |>
+  bind_rows(f_meas_val, mcc_val) |>
+  pivot_wider(
+    names_from = .metric, 
+    values_from = .estimate
+  ) |>
+  select(-.estimator)
+
+null_metrics <- model_results |> 
+  collect_metrics() |> 
+  filter(wflow_id == "null") |>
+  select(
+    .metric, 
+    mean
+  ) |>
+  pivot_wider(
+    names_from = .metric, 
+    values_from = mean
+  )
+
+bind_rows(
+  final_metrics |> mutate(model = "Random Forest"),
+  null_metrics |> mutate(model = "Null")
+) |>
+  relocate(model) |>
+  kable(digits = 4)
+```
+
+
+
+@tbl-comparison reveals marginal improvement in accuracy and low MCC, suggesting that the prediction model is slightly better than random guessing. In fact, the model struggles with distinguishing between low and high severity, again raising concerns about its practical use. 
+
+Furthermore, given the small improvement, the effort of tuning different models and preprocessing may not be justified unless further refinements improve performance significantly. Because the model's predictive power is evidently weak, outside of this dataset, this model may not capture enough meaningful patterns in the data to be useful.
+
+## Conclusion
+
+All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
+
+## References
+
+Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. [https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity](https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity?resource=download)^[This dataset has been deleted since first accessed.]
+
+## Comment on Generative AI Use
+
+For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out @tbl-best-models as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.
+
+## Appendix: EDA {#appendix-eda}
+
+### Distribution
+
+@fig-initial-distro graphs the initial distribution of the dataset, showing a normal distribution in how individuals rated the severity of their anxiety attack. 
+
+### Missingness
+
+As seen in @tbl-missing, there are no missing values present in the dataset. Therefore, there is no reason to further impute or clean the data to address missingness specifically. 
+
+
+
+```{r}
+#| label: tbl-missing
+#| tbl-cap: Number of Missing Values for each Variable
+#| echo: false
+#| eval: false
+
+colSums(is.na(anxiety_data)) |> kable()
+```
+
+
+
+### Cleaning
+
+@tbl-summary shows the initial summary statistics and description of each variable in the dataset.
+
+
+
+```{r}
+#| label: tbl-summary
+#| tbl-cap: Summary of each Variable
+#| echo: false
+#| eval: false
+
+summary(anxiety_data) |> kable()
+
+```
+
+
+
+The dataset appears to be in relatively good shape, as seen in @tbl-summary, though it still could use some tidying based on the following observations:
+
+- **Character variables:** `Gender`, `Occupation`, `Smoking`, `Family History of Anxiety`, `Dizziness`, `Medication`, and `Recent Major Life Event` are all `character` variables but would be more useful as factors.
+
+- **Naming:** Columns like `Sleep Hours`, `Physical Activity (hrs/week)`, `Caffeine Intake (mg/day)`, and others have spaces and/or parentheses in the name. Therefore, these should be renamed to avoid issues later on.
+
+@tbl-clean-summary shows the dataset after cleaning and appropriate changes made.
+
+## Appendix: Tuning Parameter Analysis
+
+### Boosted Tree Model
+
+
+
+```{r}
+#| label: fig-bt-autoplot
+#| fig-cap: Tuning Parameters for Boosted Tree Model
+#| echo: false
+#| eval: false
+
+autoplot(bt_tuned)
+```
+
+
+
+For the basic model shown in @fig-bt-autoplot, as `mtry` increases on the left, the accuracy and MCC decrease, suggesting that adding more predictors randomly selected each split does not necessarily improve performance. As `learn_rate` increases, accuracy initially improves but then declines, showing a peak at an intermediate value. On top of this, too high a `learn_rate` can lead to instabilty, while too low a value can lead to underfitting as seen in the decrease then slight uptick in F-measure and MCC near the end. Lastly, the optimal `min_n` is likely somewhere in the middle, balancing generalization and performance as seen in the up-and-down nature of the three metric graphs.
+
+### Refined Boosted Tree Model
+
+
+
+```{r}
+#| label: fig-bt-refined-autoplot
+#| fig-cap: Tuning Parameters for Refined Boosted Tree Model
+#| echo: false
+#| eval: false
+
+autoplot(bt_tuned_refined)
+```
+
+
+
+Looking at the refined model shown in @fig-bt-refined-autoplot, the graphs for `mtry`, `learn_rate`, and `min_n` show virtually the same trends as the basic model. However, it is important to note the difference in y-axis scale, meaning the refined version is performing worse than the first though the same trends are visible. The only differences would be that the ups-and-downs have become more visible in the graphs for the refined version.
+
+### Elastic Net Model
+
+
+
+```{r}
+#| label: fig-en-autoplot
+#| fig-cap: Tuning Parameters for Elastic Net Model
+#| echo: false
+#| eval: false
+
+autoplot(en_tuned)
+```
+
+
+
+@fig-en-autoplot shows that balancing `penalty` and `mixture` requires thorough analysis within a narrow range. Lower proportions of lasso penalty allow for more flexibility though it may increase overfitting. On the other hand, higher amounts of regularization force coefficients to be zero. Therefore, looking at the three graphs, the lowest and highest values of `penalty` show similar accuracy rates as the `mixture` increases at the end. However, for the intermediate values, they have more extreme peaks and low points but perform best in the middle range of `mixture`. 
+
+### Refined Elastic Net Model
+
+
+
+```{r}
+#| label: fig-en-refined-autoplot
+#| fig-cap: Tuning Parameters for Refined Elastic Net Model
+#| echo: false
+#| eval: false
+
+autoplot(en_tuned_refined)
+```
+
+
+
+@fig-en-refined-autoplot shows somewhat similar patterns as seen in @fig-en-autoplot. However, the highest proportion of lasso penalty appears to perform much worse. Here, we see that the refined version generally performs better than the former version given the y-axis scale. Furthermore, the model appears to perform the best when `penalty` is close to 0 and `mixture` is close to 1.
+
+### K-Nearest Neighbors Model
+
+
+
+```{r}
+#| label: fig-knn-autoplot
+#| fig-cap: Tuning Parameters for K-Nearest Neighbors Model
+#| echo: false
+#| eval: false
+
+autoplot(knn_tuned)
+```
+
+
+
+Looking at @fig-knn-autoplot, the steady increase in all three metrics suggest that further exploration should be done beyond 10 neighbors. At `neighbors = 10`, the graphs are still on the rise, and so, expanding the range would allow us to see if 10 is the optimal value or if there is a better hyperparameter value outside of this range. Interestingly enough, all three metrics here show a great improvement from `neighbors = 5` to `neighbors = 6`.
+
+### Refined K-Nearest Neighbors Model
+
+
+
+```{r}
+#| label: fig-knn-refined-autoplot
+#| fig-cap: Tuning Parameters for Refined K-Nearest Neighbors Model
+#| echo: false
+#| eval: false
+
+autoplot(knn_tuned_refined)
+```
+
+
+
+Unlike @fig-knn-autoplot, @fig-knn-refined-autoplot shows a spike in all three metrics before a steady decline. Therefore, this suggests that the refined model achieves optimal performance at an intermediate value of `neighbors = 7`. Towards the end of the graphs, however, the metrics start to show an increase, which could require further exploration beyond the provided range.
+
+### Random Forest Model
+
+
+
+```{r}
+#| label: fig-rf-autoplot
+#| fig-cap: Tuning Parameters for Random Tree Model
+#| echo: false
+#| eval: false
+
+autoplot(rf_tuned)
+```
+
+
+
+@fig-rf-autoplot shows that as `mtry` increases, the accuracy and MCC decrease. The F-measure here appears to peak at an intermediate value of `mtry = 10`. In terms of `min_n`, both the accuracy and MCC initially increase before falling significantly, jumping up once again, before falling to a similar low value. The F-score here starts high before drastically falling and rising then steadily declining. 
+
+In short, the model performs best when `mtry` is neither too low nor too high, balancing the trade-off between feature selection and model complexity. On the other hand, the irregular fluctuations in performance with `min_n` suggest that the model is sensitive to the parameter.
+
+### Refined Random Forest Model
+
+
+
+```{r}
+#| label: fig-rf-refined-autoplot
+#| fig-cap: Tuning Parameters for Refined Random Tree Model
+#| echo: false
+#| eval: false
+
+autoplot(rf_tuned_refined)
+```
+
+
+
+@fig-rf-refined-autoplot exhibits somewhat of a similar trend as seen in @fig-rf-autoplot. However, its performance appears slightly worse overall in terms of accuracy, MCC, and F-measure as seen in the lower y-axis scales. Here, we see that some of the more extreme high and low inconsistencies have smoothed out but also introduced greater variability in performance.
+
+
+
+
