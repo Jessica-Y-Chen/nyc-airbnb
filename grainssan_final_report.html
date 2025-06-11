@@ -3059,8 +3059,7 @@ vertical-align: -.125em;
    
   <ul>
   <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">Data Overview</a></li>
-  <li><a href="#data-quality-complexity-check" id="toc-data-quality-complexity-check" class="nav-link" data-scroll-target="#data-quality-complexity-check">Data quality &amp; complexity check</a>
+  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">Data Overview</a>
   <ul>
   <li><a href="#missingness" id="toc-missingness" class="nav-link" data-scroll-target="#missingness">Missingness</a></li>
   <li><a href="#distribution-of-target-variable" id="toc-distribution-of-target-variable" class="nav-link" data-scroll-target="#distribution-of-target-variable">Distribution of Target Variable</a></li>
@@ -3077,6 +3076,7 @@ vertical-align: -.125em;
   <li><a href="#assessment-metrics-1" id="toc-assessment-metrics-1" class="nav-link" data-scroll-target="#assessment-metrics-1">Assessment Metrics</a></li>
   <li><a href="#best-performing-model-results" id="toc-best-performing-model-results" class="nav-link" data-scroll-target="#best-performing-model-results">Best Performing Model Results</a></li>
   </ul></li>
+  <li><a href="#model-refinement" id="toc-model-refinement" class="nav-link" data-scroll-target="#model-refinement">Model Refinement</a></li>
   <li><a href="#final-model-analysis" id="toc-final-model-analysis" class="nav-link" data-scroll-target="#final-model-analysis">Final Model Analysis</a>
   <ul>
   <li><a href="#fitting-the-final-model" id="toc-fitting-the-final-model" class="nav-link" data-scroll-target="#fitting-the-final-model">Fitting the Final Model</a></li>
@@ -3086,13 +3086,14 @@ vertical-align: -.125em;
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   <li><a href="#comment-on-generative-ai-use" id="toc-comment-on-generative-ai-use" class="nav-link" data-scroll-target="#comment-on-generative-ai-use">Comment on Generative AI Use</a></li>
+  <li><a href="#appendix-technical-information" id="toc-appendix-technical-information" class="nav-link" data-scroll-target="#appendix-technical-information">Appendix: Technical Information</a></li>
   <li><a href="#appendix-eda" id="toc-appendix-eda" class="nav-link" data-scroll-target="#appendix-eda">Appendix: EDA</a>
   <ul>
   <li><a href="#distribution" id="toc-distribution" class="nav-link" data-scroll-target="#distribution">Distribution</a></li>
   <li><a href="#missingness-1" id="toc-missingness-1" class="nav-link" data-scroll-target="#missingness-1">Missingness</a></li>
   <li><a href="#cleaning" id="toc-cleaning" class="nav-link" data-scroll-target="#cleaning">Cleaning</a></li>
   </ul></li>
-  <li><a href="#appendix-tuning-parameter-analysis" id="toc-appendix-tuning-parameter-analysis" class="nav-link" data-scroll-target="#appendix-tuning-parameter-analysis">Appendix: Tuning Parameter Analysis</a>
+  <li><a href="#appendix-tuning-analysis" id="toc-appendix-tuning-analysis" class="nav-link" data-scroll-target="#appendix-tuning-analysis">Appendix: Tuning Analysis</a>
   <ul>
   <li><a href="#boosted-tree-model" id="toc-boosted-tree-model" class="nav-link" data-scroll-target="#boosted-tree-model">Boosted Tree Model</a></li>
   <li><a href="#refined-boosted-tree-model" id="toc-refined-boosted-tree-model" class="nav-link" data-scroll-target="#refined-boosted-tree-model">Refined Boosted Tree Model</a></li>
@@ -3209,9 +3210,6 @@ Table 1: Overview of Dataset Structure
 </div>
 </div>
 <p><a href="#tbl-initial-eda" class="quarto-xref">Table 1</a> shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable <code>price</code>. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address.</p>
-</section>
-<section id="data-quality-complexity-check" class="level2">
-<h2 class="anchored" data-anchor-id="data-quality-complexity-check">Data quality &amp; complexity check</h2>
 <section id="missingness" class="level3">
 <h3 class="anchored" data-anchor-id="missingness">Missingness</h3>
 <div class="cell">
@@ -3293,7 +3291,7 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 </section>
 <section id="assessment-metrics" class="level3">
 <h3 class="anchored" data-anchor-id="assessment-metrics">Assessment Metrics</h3>
-<p>To measure model performance for this binary classification problem, I utilizied the following metrics:</p>
+<p>To measure model performance for this binary classification problem, I utilized the following metrics:</p>
 <ul>
 <li><p><strong>Accuracy</strong>: the proportion of correct predictions across both classes</p></li>
 <li><p><strong>Matthews correlation coefficient (MCC)</strong>: a robust metric for imbalanced datasets as it accounts for all four combinations of the confusion matrix: True Positives, True Negatives, False Positives, and False Negatives</p></li>
@@ -3411,6 +3409,9 @@ Table 4: The Best Hyperparameters of Every Tuned Model
 <p>All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.</p>
 </section>
 </section>
+<section id="model-refinement" class="level2">
+<h2 class="anchored" data-anchor-id="model-refinement">Model Refinement</h2>
+</section>
 <section id="final-model-analysis" class="level2">
 <h2 class="anchored" data-anchor-id="final-model-analysis">Final Model Analysis</h2>
 <section id="fitting-the-final-model" class="level3">
@@ -3472,6 +3473,9 @@ Table 6: Final Random Forest Model Compared to Null Model
 <h2 class="anchored" data-anchor-id="comment-on-generative-ai-use">Comment on Generative AI Use</h2>
 <p>For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out <a href="#tbl-best-models" class="quarto-xref">Table 3</a> as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.</p>
 </section>
+<section id="appendix-technical-information" class="level2">
+<h2 class="anchored" data-anchor-id="appendix-technical-information">Appendix: Technical Information</h2>
+</section>
 <section id="appendix-eda" class="level2">
 <h2 class="anchored" data-anchor-id="appendix-eda">Appendix: EDA</h2>
 <section id="distribution" class="level3">
@@ -3517,8 +3521,8 @@ Table 8: Summary of each Variable
 <p><strong>?@tbl-clean-summary</strong> shows the dataset after cleaning and appropriate changes made.</p>
 </section>
 </section>
-<section id="appendix-tuning-parameter-analysis" class="level2">
-<h2 class="anchored" data-anchor-id="appendix-tuning-parameter-analysis">Appendix: Tuning Parameter Analysis</h2>
+<section id="appendix-tuning-analysis" class="level2">
+<h2 class="anchored" data-anchor-id="appendix-tuning-analysis">Appendix: Tuning Analysis</h2>
 <section id="boosted-tree-model" class="level3">
 <h3 class="anchored" data-anchor-id="boosted-tree-model">Boosted Tree Model</h3>
 <p>For the basic model shown in <strong>?@fig-bt-autoplot</strong>, as <code>mtry</code> increases on the left, the accuracy and MCC decrease, suggesting that adding more predictors randomly selected each split does not necessarily improve performance. As <code>learn_rate</code> increases, accuracy initially improves but then declines, showing a peak at an intermediate value. On top of this, too high a <code>learn_rate</code> can lead to instabilty, while too low a value can lead to underfitting as seen in the decrease then slight uptick in F-measure and MCC near the end. Lastly, the optimal <code>min_n</code> is likely somewhere in the middle, balancing generalization and performance as seen in the up-and-down nature of the three metric graphs.</p>
