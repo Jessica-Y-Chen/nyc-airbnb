@@ -22,7 +22,7 @@ load(here("results/bt_tuned.rda"))
 # load pre-processing/feature engineering/recipe ----
 load(here("recipes/airbnb_recipe_bt2.rda"))
 
-bt_param_results <- autoplot(bt_tuned, metric = "rmse")
+bt_param_results <- autoplot(bt_tuned, metric = "rmse") + theme_minimal()
 
 ggsave(filename = here::here("plots/bt_tuned.png"),
        plot = bt_param_results,
@@ -96,6 +96,8 @@ stopCluster(c1)
 # write out results (fitted/trained workflows) ----
 save(bt2_tuned, tictoc_bt2_tuned, file = here("results/bt2_tuned.rda"))
 
-bt2_tuned_plot <- autoplot(bt2_tuned) + theme_minimal()
+load(here("results/bt2_tuned.rda"))
+
+bt2_tuned_plot <- autoplot(bt2_tuned, metric = "rmse") + theme_minimal()
 
 ggsave("plots/bt2_tuned_plot.png", bt2_tuned_plot)
