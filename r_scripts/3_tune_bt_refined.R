@@ -17,9 +17,21 @@ set.seed(765921)
 # load resamples/folds & controls ----
 load(here("data/airbnb_folds.rda"))
 load(here("data/airbnb_train.rda"))
+load(here("results/bt_tuned.rda"))
 
 # load pre-processing/feature engineering/recipe ----
 load(here("recipes/airbnb_recipe_bt2.rda"))
+
+bt_param_results <- autoplot(bt_tuned, metric = "rmse")
+
+ggsave(filename = here::here("plots/bt_param_results.png"),
+       plot = bt_param_results,
+       width = 5,
+       height = 3.5)
+
+best_bt_param_results <- show_best(bt_tuned, metric = "rmse")
+
+save(best_bt_param_results, file = here("results/best_bt_param_results.rda"))
 
 # model specifications ----
 bt_spec <- boost_tree(
@@ -39,12 +51,14 @@ bt2_wflow <- workflow() |>
 # hyperparameter tuning values ----
 bt2_params <- hardhat::extract_parameter_set_dials(bt_spec) |>
   update(
-    mtry = finalize(mtry(), airbnb_train),
-    learn_rate = learn_rate(range = c(-10, 0)) 
+    trees = trees(c(400, 3000)),                
+    min_n = min_n(c(5, 50)),                  
+    mtry = mtry(c(50, 300)),
+    learn_rate = learn_rate(c(-3, 3)) 
   )
 
 # build tuning grid
-bt2_grid <- grid_regular(bt2_params, levels = 10)
+bt2_grid <- grid_space_filling(bt2_params, size = 20)
 
 # parallel processing ----
 ncores <- parallel::detectCores(logical = TRUE)
@@ -81,3 +95,7 @@ stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(bt2_tuned, tictoc_bt2_tuned, file = here("results/bt2_tuned.rda"))
+
+bt2_tuned_plot <- autoplot(bt2_tuned)
+
+save(bt2_tuned_plot, file = here("images/bt2_tuned_plot.rda"))

@@ -86,3 +86,7 @@ stopCluster(c1)
 
 # write out results (fitted/trained workflows) ----
 save(bt_tuned, tictoc_bt_tuned, file = here("results/bt_tuned.rda"))
+
+bt_tuned_plot <- autoplot(bt_tuned)
+
+save(bt_tuned_plot, file = here("images/bt_tuned_plot.rda"))
