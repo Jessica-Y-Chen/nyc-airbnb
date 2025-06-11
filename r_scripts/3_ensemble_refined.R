@@ -42,6 +42,16 @@ ensemble_stack_blend2 = ensemble_stack <- stacks() %>%
 
 save(ensemble_stack_blend2, file = here("results/ensemble_stack_blend2.rda"))
 
+ensemble_ref_blend_fig <- autoplot(ensemble_stack_blend2, type = "weights") + 
+  theme_minimal()
+
+ggsave("plots/ensemble_ref_blend_fig.png", ensemble_ref_blend_fig)
+
+ensemble_ref_blend_fig2 <- autoplot(ensemble_stack_blend2) + 
+  theme_minimal()
+
+ggsave("plots/ensemble_ref_blend_fig2.png", ensemble_ref_blend_fig2)
+
 ensemble_stack2 <- ensemble_stack_blend2 %>%
   fit_members()
 

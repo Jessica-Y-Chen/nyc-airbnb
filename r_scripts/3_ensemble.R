@@ -48,6 +48,16 @@ ensemble_stack_blend = ensemble_stack <- stacks() %>%
 
 save(ensemble_stack_blend, file = here("results/ensemble_stack_blend.rda"))
 
+ensemble_blend_fig <- autoplot(ensemble_stack_blend, type = "weights") + 
+  theme_minimal()
+
+ggsave("plots/ensemble_blend_fig.png", ensemble_blend_fig)
+
+ensemble_blend_fig2 <- autoplot(ensemble_stack_blend) + 
+  theme_minimal()
+
+ggsave("plots/ensemble_blend_fig2.png", ensemble_blend_fig2)
+
 ensemble_stack <- stacks() %>%
   add_candidates(nn_tuned) %>%
   add_candidates(lm_fit) %>%
@@ -76,7 +86,3 @@ stopCluster(c1)
 save(ensemble_stack, tictoc_ensemble, file = here("results/ensemble_stack.rda"))
 
 beepr::beep(8)
-
-# generate predictions on test set ----
-ensemble_preds <- predict(ensemble_fit, new_data = test_data) %>%
-  bind_cols(test_data)
