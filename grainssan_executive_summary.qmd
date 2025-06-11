@@ -1,0 +1,244 @@
+---
+title: "Predicting Nightly Airbnb Rates in New York City: Executive Summary"
+subtitle: |
+  | Final Project 
+  | Data Science 3 with R (STAT 301-3)
+author:
+  - name: Jessica Chen
+  - name: Indra Dalaisaikhan
+  - name: Gracie Kwon
+  - name: Evan Wong
+date: today
+
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 4
+    toc-location: left
+    embed-resources: true
+    code-fold: false
+    link-external-newwindow: true
+
+execute:
+  warning: false
+
+from: markdown+emoji
+reference-location: margin
+citation-location: margin 
+---
+
+```{r}
+#| label: load-pkg-data
+#| echo: false
+#| results: hide
+
+# load packages & data
+library(tidyverse)
+library(tidymodels)
+library(knitr)
+library(here)
+
+# handle common conflicts
+tidymodels_prefer()
+
+# load necessary objects
+load(here("data/anxiety_data.rda"))
+load(here("data/anxiety_clean.rda"))
+load(here("data/anxiety_test.rda"))
+
+# load trained/fitted results ----
+list.files(
+  here("results/"), 
+  pattern = ".rda", 
+  full.names = TRUE
+) |> 
+  map(
+    load, 
+    envir = .GlobalEnv
+  ) 
+
+# basic model training results ----
+model_results <- 
+  as_workflow_set(
+    bt = bt_tuned,
+    bt_refined = bt_tuned_refined,
+    rf = rf_tuned,
+    rf_refined = rf_tuned_refined,
+    en = en_tuned,
+    en_refined = en_tuned_refined,
+    knn = knn_tuned,
+    knn_refined = knn_tuned_refined,
+    lm = lm_fit,
+    lm_refined = lm_fit_refined,
+    null = null_fit,
+    nbayes = nbayes_fit
+  )
+```
+
+::: {.callout-tip icon=false}
+
+## Github Repo Link
+
+[grainssan's Github Repo Link](https://github.com/stat301-3-2025-spring/final-project-3-grainssan.git)
+
+:::
+
+## Introduction
+
+Anxiety attacks can severely impact individuals' daily lives, and predicting the severity of an attack in advance can aid in timely intervention. The goal of this project is to build a predictive model to classify anxiety attacks based on their severity. By accurately predicting high-severity cases, this model could assist healthcare professionals in providing personalized care for patients. 
+
+The dataset used in this study comes from "Anxiety Attack Factors, Symptoms and Severity" from Kaggle. The dataset comprises 12,000 observations and multiple factors related to anxiety attacks, including psychological stressors, demographic characteristics, and physiological responses. 
+
+**The target variable `Severity` was transformed into a binary classification problem, distinguishing high-severity attacks (scores 6 to 10) from lower-severity ones (scores 1 to 5).** 
+
+## Exploration and Analysis
+
+To build the predictive model, the data was cleaned and underwent preprocessing and feature engineering. Furthermore, given the substantial size of the dataset, I split the data into **75% training** and **25% testing**, which results in 8,999 observations for training and 3,001 for testing, ensuring sufficient data for model evaluation.
+
+I used **10-fold cross-validation with 5 repeats** to tune the hyperparameters of several models: **Null, Naive Bayes (nbayes), Logistic Regression (lm), Elastic Net (en), Boosted Tree (bt), Random Forest (rf), and K-Nearest Neighbor (knn) models.** With the exception of the baseline models, all models had **two versions** with one acting as a basic model while the other was more refined with further transformations. 
+
+To assess the performance of these models, I relied on **accuracy** or the proportion of correct predictions across both classes. Furthermore, I referenced the **Matthews correlation (MCC)**, which accounts for all four combinations of the confusions matrix, along with the **F1 metric (F-score or F-measure)**, which balances false positives and false negatives for imbalanced datasets. 
+
+With the resulting estimates, the **Random Forest** model was found to be the best of all fits and tunes as seen in @tbl-best-models.
+
+```{r}
+#| label: tbl-best-models
+#| tbl-cap: The Best of Each Model Ordered by Accuracy
+#| echo: false
+
+final_preds <- final_fit %>%
+  predict(new_data = anxiety_test) %>%
+  bind_cols(anxiety_test |> select(Severity))
+
+f_meas_val <- f_meas(final_preds, truth = Severity, estimate = .pred_class)
+mcc_val <- mcc(final_preds, truth = Severity, estimate = .pred_class)
+
+model_results |> 
+  collect_metrics() |> 
+  select(wflow_id, .config, .metric, mean, std_err) |>
+  pivot_wider(names_from = .metric, values_from = c(mean, std_err)) |>
+  group_by(wflow_id) |> 
+  slice_max(mean_accuracy, n = 1) |>
+  slice_max(mean_f_meas, n = 1) |>
+  slice_max(mean_mcc, n = 1) |>
+  ungroup() |>
+  arrange(-mean_accuracy) |>
+  select(
+    model = wflow_id,
+    configuration = .config,
+    mean_accuracy,
+    std_err_accuracy,
+    mean_f_meas,
+    std_err_f_meas,
+    mean_mcc,
+    std_err_mcc
+  ) |>
+  kable(digits = 4)
+```
+
+For the final model, the Random Forest model was fit with the optimal combination of hyperparameters: 
+
+  - `trees = 1000`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
+
+  - `mtry = 1`: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
+  
+  - `min_n = 11`: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
+
+However, in comparison to the baseline model, the final Random Forest model struggled to distinguish between low-severity and high-severity cases when it was fit with the testing dataset. In fact, the tuned model was only marginally better than random guessing as seen in @tbl-comparison.
+
+```{r}
+#| label: tbl-comparison
+#| tbl-cap: Final Random Forest Model Compared to Null Model
+#| echo: false
+
+final_preds <- final_fit %>%
+  predict(new_data = anxiety_test) %>%
+  bind_cols(anxiety_test |> select(Severity))
+
+f_meas_val <- f_meas(final_preds, truth = Severity, estimate = .pred_class)
+mcc_val <- mcc(final_preds, truth = Severity, estimate = .pred_class)
+
+final_metrics <- final_preds |> 
+  metrics(
+    truth = Severity, 
+    estimate = .pred_class
+  ) |>
+  filter(!.metric %in% "kap") |>
+  bind_rows(f_meas_val, mcc_val) |>
+  pivot_wider(
+    names_from = .metric, 
+    values_from = .estimate
+  ) |>
+  select(-.estimator)
+
+null_metrics <- model_results |> 
+  collect_metrics() |> 
+  filter(wflow_id == "null") |>
+  select(
+    .metric, 
+    mean
+  ) |>
+  pivot_wider(
+    names_from = .metric, 
+    values_from = mean
+  )
+
+bind_rows(
+  final_metrics |> mutate(model = "Random Forest"),
+  null_metrics |> mutate(model = "Null")
+) |>
+  relocate(model) |>
+  kable(digits = 4)
+```
+
+To visualize the model's performance, @fig-conf-mat compares the predicted and actual classifications for the severity of anxiety attacks in a confusion matrix.
+
+```{r}
+#| label: fig-conf-mat
+#| fig-cap: Confusion Matrix Heatmap for Random Forest Model
+#| echo: false
+
+final_preds |>
+  mutate(
+    Severity = recode(Severity, `0` = "Low\nSeverity", `1` = "High\nSeverity"),
+    .pred_class = recode(.pred_class, `0` = "Low\nSeverity", `1` = "High\nSeverity")
+  ) |> 
+  conf_mat(
+    truth = Severity, 
+    estimate = .pred_class
+  ) |>
+    autoplot(type = "heatmap")
+```
+
+Understanding the matrix:
+
+* True Positives: The model correctly predicted `High Severity` for 713 cases. 
+
+* True Negatives: The model correctly predicted `Low Severity` for 798 cases. 
+
+* False Positives: The model incorrectly predicted `High Severity` for 784 `Low Severity` cases. 
+
+* False Negatives: The model incorrectly predicted `Low Severity` for 706 `High Severity` cases. 
+
+The model evidently struggles to distinguish between low-severity and high-severity anxiety attacks. 
+
+## Conclusion
+
+All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
+
+Furthermore, given the small improvement, the effort of tuning different models and preprocessing may not be justified unless further refinements improve performance significantly. Because **the model's predictive power is evidently weak**, outside of this dataset, this model may not capture enough meaningful patterns in the data to be useful.
+
+In terms of future work to further analyze and improve this model, the following steps could be taken:
+
+* Explore additional transformations, interactions, or non-linear relationships to enhance model performance.
+
+* Experiment with threshold tuning to maximize accuracy and other performance metrics to be more generalizable and applicable outside of this dataset. 
+
+## References
+
+Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. [https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity](https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity?resource=download)^[This dataset has been deleted since first accessed.]
+
+## Comment on Generative AI Use
+
+For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out @tbl-best-models as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.
