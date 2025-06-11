@@ -473,7 +473,7 @@ Furthermore, given the small improvement, the effort of tuning different models 
 
 All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
 
-## References
+## References :white_check_mark:
 
 Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)
 
