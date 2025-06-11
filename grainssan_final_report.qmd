@@ -86,6 +86,11 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
+<<<<<<< HEAD
+## Data quality & complexity check
+
+=======
+>>>>>>> 15ae52df49a02fef633479e1858b404b5f974d32
 ### Missingness
 
 ```{r}
