@@ -86,8 +86,11 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
+<<<<<<< HEAD
 ## Data quality & complexity check
 
+=======
+>>>>>>> 15ae52df49a02fef633479e1858b404b5f974d32
 ### Missingness
 
 ```{r}
@@ -120,7 +123,7 @@ Given the substantial size of the dataset, I split the data into **75% training*
 
 ### Assessment Metrics
 
-To measure model performance for this binary classification problem, I utilizied the following metrics:
+To measure model performance for this binary classification problem, I utilized the following metrics:
 
 * **Accuracy**: the proportion of correct predictions across both classes
 
@@ -361,6 +364,8 @@ In terms of further exploration, further tuning could be explored, especially fo
 
 All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.
 
+## Model Refinement
+
 ## Final Model Analysis
 
 ### Fitting the Final Model
@@ -486,6 +491,8 @@ Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. 
 
 For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out @tbl-best-models as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.
 
+## Appendix: Technical Information
+
 ## Appendix: EDA {#appendix-eda}
 
 ### Distribution
@@ -527,7 +534,7 @@ The dataset appears to be in relatively good shape, as seen in @tbl-summary, tho
 
 @tbl-clean-summary shows the dataset after cleaning and appropriate changes made.
 
-## Appendix: Tuning Parameter Analysis
+## Appendix: Tuning Analysis
 
 ### Boosted Tree Model
 
