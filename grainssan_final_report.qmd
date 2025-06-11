@@ -475,7 +475,7 @@ All in all, the final Random Forest model, with 1 predictor/feature randomly sel
 
 ## References
 
-Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. [https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity](https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity?resource=download)^[This dataset has been deleted since first accessed.]
+Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)
 
 ## Comment on Generative AI Use
 
