@@ -57,7 +57,7 @@ load(here("data/airbnb_data.rda"))
 
 :::
 
-## Introduction
+## Introduction :white_check_mark:
 
 Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
 
@@ -65,7 +65,7 @@ This prediction problem is meaningful in both practical and exploratory ways. Fo
 
 As a group, this topic interests us as it relates to travel and spending. As college students on a budget, we often wonder whether certain listings are overpriced or underpriced relative to their amenities. Therefore, through this project, we hope to learn more.
 
-## Data Overview
+## Data Overview :white_check_mark:
 
 We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
@@ -86,11 +86,6 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
-<<<<<<< HEAD
-## Data quality & complexity check
-
-=======
->>>>>>> 15ae52df49a02fef633479e1858b404b5f974d32
 ### Missingness
 
 ```{r}
@@ -117,23 +112,22 @@ In terms of missingness, we see that it is contained to four variables: `name`, 
 
 ## Methods
 
-### Data Splitting
+### Data Splitting :white_check_mark:
 
-Given the substantial size of the dataset, I split the data into **75% training** and **25% testing**, which results in 8,999 observations for training and 3,001 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, I used a seed of 1824 for splitting my data. Without setting a seed, the splits and resampling would be random every time the code is run.
+Given the substantial size of the dataset, we split the data into **75% training** and **25% testing**, which results in 36,661 observations for training and 12,223 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, we used a seed of 567309 for splitting the data. Without setting a seed, the splits and resampling would be random every time the code is run.
 
-### Assessment Metrics
+### Assessment Metrics :white_check_mark:
 
-To measure model performance for this binary classification problem, I utilized the following metrics:
+To measure model performance for this regression problem, we utilized:
 
-* **Accuracy**: the proportion of correct predictions across both classes
+* **Root Mean Squarred Error (RMSE)**: how far off a model's predictions are from the actual value on average
 
-* **Matthews correlation coefficient (MCC)**: a robust metric for imbalanced datasets as it accounts for all four combinations of the confusion matrix: True Positives, True Negatives, False Positives, and False Negatives
-
-* **F1 metric (F-score or F-measure)**: balances false positives and false negatives, especially useful if the dataset is imbalanced. 
+  * Lower values mean better performance
+  * Uses the same units as what you're trying to predict
 
 ### Modeling Approach
 
-I used 10-fold cross-validation with 5 repeats to tune the hyperparameters of each model. The models evaluated include:
+We used 5 folds and 3 repeats to tune the hyperparameters of each model. The models evaluated include:
 
 * **Null Model (null)**: Predicts the most frequent class, serving as a benchmark for model comparison.
 
@@ -220,10 +214,6 @@ The advanced recipe for tree-based models incorporated **additional** steps to i
 All in all, these preprocessing steps and feature engineering transformations were crucial in preparing the dataset for the models and improving their predictive accuracy. Each step was thoughtfully tailored to the specific requirements of the models, ensuring the most relevant features were used while minimizing noise and multicollinearity.
 
 ## Model Building & Selection
-
-### Assessment Metrics
-
-For this project, the primary evaluation metric used to compare model performance and determine the final model was **accuracy**. Given the binary classification task of predicting anxiety attack severity, accuracy was selected as the most appropriate metric to identify how well each model performs in distinguishing between high and low severity cases. Alongside this, **F-score** and **Matthews correlation coefficient (MCC)** were also calculated to provide a more comprehensive understanding of model performance.
 
 ### Best Performing Model Results
 

@@ -10,7 +10,7 @@
 <meta name="author" content="Indra Dalaisaikhan">
 <meta name="author" content="Gracie Kwon">
 <meta name="author" content="Evan Wong">
-<meta name="dcterms.date" content="2025-06-10">
+<meta name="dcterms.date" content="2025-06-11">
 
 <title>Predicting Nightly Airbnb Rates in New York City: Final Report</title>
 <style>
@@ -3058,22 +3058,21 @@ vertical-align: -.125em;
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction</a></li>
-  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">Data Overview</a>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">Introduction <span class="emoji" data-emoji="white_check_mark">✅</span></a></li>
+  <li><a href="#data-overview" id="toc-data-overview" class="nav-link" data-scroll-target="#data-overview">Data Overview <span class="emoji" data-emoji="white_check_mark">✅</span></a>
   <ul>
   <li><a href="#missingness" id="toc-missingness" class="nav-link" data-scroll-target="#missingness">Missingness</a></li>
   <li><a href="#distribution-of-target-variable" id="toc-distribution-of-target-variable" class="nav-link" data-scroll-target="#distribution-of-target-variable">Distribution of Target Variable</a></li>
   </ul></li>
   <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods">Methods</a>
   <ul>
-  <li><a href="#data-splitting" id="toc-data-splitting" class="nav-link" data-scroll-target="#data-splitting">Data Splitting</a></li>
-  <li><a href="#assessment-metrics" id="toc-assessment-metrics" class="nav-link" data-scroll-target="#assessment-metrics">Assessment Metrics</a></li>
+  <li><a href="#data-splitting" id="toc-data-splitting" class="nav-link" data-scroll-target="#data-splitting">Data Splitting <span class="emoji" data-emoji="white_check_mark">✅</span></a></li>
+  <li><a href="#assessment-metrics" id="toc-assessment-metrics" class="nav-link" data-scroll-target="#assessment-metrics">Assessment Metrics <span class="emoji" data-emoji="white_check_mark">✅</span></a></li>
   <li><a href="#modeling-approach" id="toc-modeling-approach" class="nav-link" data-scroll-target="#modeling-approach">Modeling Approach</a></li>
   <li><a href="#recipespre-processing" id="toc-recipespre-processing" class="nav-link" data-scroll-target="#recipespre-processing">Recipes/Pre-Processing</a></li>
   </ul></li>
   <li><a href="#model-building-selection" id="toc-model-building-selection" class="nav-link" data-scroll-target="#model-building-selection">Model Building &amp; Selection</a>
   <ul>
-  <li><a href="#assessment-metrics-1" id="toc-assessment-metrics-1" class="nav-link" data-scroll-target="#assessment-metrics-1">Assessment Metrics</a></li>
   <li><a href="#best-performing-model-results" id="toc-best-performing-model-results" class="nav-link" data-scroll-target="#best-performing-model-results">Best Performing Model Results</a></li>
   </ul></li>
   <li><a href="#model-refinement" id="toc-model-refinement" class="nav-link" data-scroll-target="#model-refinement">Model Refinement</a></li>
@@ -3135,7 +3134,7 @@ Data Science 3 with R (STAT 301-3)</div><p></p>
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">June 10, 2025</p>
+      <p class="date">June 11, 2025</p>
     </div>
   </div>
   
@@ -3161,13 +3160,13 @@ Github Repo Link
 </div>
 </div>
 <section id="introduction" class="level2">
-<h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
+<h2 class="anchored" data-anchor-id="introduction">Introduction <span class="emoji" data-emoji="white_check_mark">✅</span></h2>
 <p>Our goal is to <strong>predict the nightly price of an Airbnb listing in New York City</strong> based on available listing features such as location, room type, number of reviews, and availability. This is a <strong>regression problem</strong> with a continuous, right-skewed target variable of <code>price</code>. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.</p>
 <p>This prediction problem is meaningful in both practical and exploratory ways. For hosts, having a data-informed way to set prices could increase bookings while staying competitive in the busy New York City short-term rental market. On the other hand, for potential guests, a clearer picture of what drives price differences could help them better evaluate their options and budget accordingly.</p>
 <p>As a group, this topic interests us as it relates to travel and spending. As college students on a budget, we often wonder whether certain listings are overpriced or underpriced relative to their amenities. Therefore, through this project, we hope to learn more.</p>
 </section>
 <section id="data-overview" class="level2 page-columns page-full">
-<h2 class="anchored" data-anchor-id="data-overview">Data Overview</h2>
+<h2 class="anchored" data-anchor-id="data-overview">Data Overview <span class="emoji" data-emoji="white_check_mark">✅</span></h2>
 <p>We are using the <strong>New York City Airbnb Open Data</strong><a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.</p>
 <div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup> Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. <a href="https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data">https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data</a></p></div></div><div class="cell">
 <div id="tbl-initial-eda" class="cell quarto-float quarto-figure quarto-figure-center anchored">
@@ -3286,21 +3285,23 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
 <section id="data-splitting" class="level3">
-<h3 class="anchored" data-anchor-id="data-splitting">Data Splitting</h3>
-<p>Given the substantial size of the dataset, I split the data into <strong>75% training</strong> and <strong>25% testing</strong>, which results in 8,999 observations for training and 3,001 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, I used a seed of 1824 for splitting my data. Without setting a seed, the splits and resampling would be random every time the code is run.</p>
+<h3 class="anchored" data-anchor-id="data-splitting">Data Splitting <span class="emoji" data-emoji="white_check_mark">✅</span></h3>
+<p>Given the substantial size of the dataset, we split the data into <strong>75% training</strong> and <strong>25% testing</strong>, which results in 36,661 observations for training and 12,223 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, we used a seed of 567309 for splitting the data. Without setting a seed, the splits and resampling would be random every time the code is run.</p>
 </section>
 <section id="assessment-metrics" class="level3">
-<h3 class="anchored" data-anchor-id="assessment-metrics">Assessment Metrics</h3>
-<p>To measure model performance for this binary classification problem, I utilized the following metrics:</p>
+<h3 class="anchored" data-anchor-id="assessment-metrics">Assessment Metrics <span class="emoji" data-emoji="white_check_mark">✅</span></h3>
+<p>To measure model performance for this regression problem, we utilized:</p>
 <ul>
-<li><p><strong>Accuracy</strong>: the proportion of correct predictions across both classes</p></li>
-<li><p><strong>Matthews correlation coefficient (MCC)</strong>: a robust metric for imbalanced datasets as it accounts for all four combinations of the confusion matrix: True Positives, True Negatives, False Positives, and False Negatives</p></li>
-<li><p><strong>F1 metric (F-score or F-measure)</strong>: balances false positives and false negatives, especially useful if the dataset is imbalanced.</p></li>
+<li><p><strong>Root Mean Squarred Error (RMSE)</strong>: how far off a model’s predictions are from the actual value on average</p>
+<ul>
+<li>Lower values mean better performance</li>
+<li>Uses the same units as what you’re trying to predict</li>
+</ul></li>
 </ul>
 </section>
 <section id="modeling-approach" class="level3">
 <h3 class="anchored" data-anchor-id="modeling-approach">Modeling Approach</h3>
-<p>I used 10-fold cross-validation with 5 repeats to tune the hyperparameters of each model. The models evaluated include:</p>
+<p>We used 5 folds and 3 repeats to tune the hyperparameters of each model. The models evaluated include:</p>
 <ul>
 <li><p><strong>Null Model (null)</strong>: Predicts the most frequent class, serving as a benchmark for model comparison.</p></li>
 <li><p><strong>Naive Bayes (nbayes)</strong>: Assumes independence between features, serving as a basic classification model for model comparison.</p></li>
@@ -3367,10 +3368,6 @@ Figure 2: Boxplot and density graph visualizing the distribution of Airbnb list
 </section>
 <section id="model-building-selection" class="level2">
 <h2 class="anchored" data-anchor-id="model-building-selection">Model Building &amp; Selection</h2>
-<section id="assessment-metrics-1" class="level3">
-<h3 class="anchored" data-anchor-id="assessment-metrics-1">Assessment Metrics</h3>
-<p>For this project, the primary evaluation metric used to compare model performance and determine the final model was <strong>accuracy</strong>. Given the binary classification task of predicting anxiety attack severity, accuracy was selected as the most appropriate metric to identify how well each model performs in distinguishing between high and low severity cases. Alongside this, <strong>F-score</strong> and <strong>Matthews correlation coefficient (MCC)</strong> were also calculated to provide a more comprehensive understanding of model performance.</p>
-</section>
 <section id="best-performing-model-results" class="level3">
 <h3 class="anchored" data-anchor-id="best-performing-model-results">Best Performing Model Results</h3>
 <p>The following table summarizes the key metrics for the top-performing models, highlighting their accuracy, F-score, and MCC.</p>
