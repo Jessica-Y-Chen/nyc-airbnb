@@ -94,9 +94,7 @@ As a group, this topic interests us as it relates to travel and spending. As col
 
 ## Data Overview
 
-The dataset comprises 12,000 observations and multiple factors related to anxiety attacks, including psychological stressors, demographic characteristics, and physiological responses. 
-
-To give a brief summary, the target variable `Severity` was initially multi-class, representing different levels of anxiety attack severity, but this was then transformed into a binary classification problem, distinguishing between high-severity and lower-severity attacks. There were no missing values in the dataset, so there was no reason to impute or clean the data to address missingness. Furthermore, the variable names and types were not easy to deal with, so I changed character variables to factors and renamed some of the longer variables to be more concise. Below, @tbl-clean-summary shows the final cleaned dataset. For a more detailed Exploratory Data Analysis (EDA), please refer to [Appendix: EDA](#appendix-eda).
+We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
 ```{r}
 #| label: tbl-clean-summary
