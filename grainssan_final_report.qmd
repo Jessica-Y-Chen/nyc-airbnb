@@ -125,34 +125,38 @@ To measure model performance for this regression problem, we utilized:
   * Lower values mean better performance
   * Uses the same units as what you're trying to predict
 
-### Modeling Approach
+### Modeling Approach :white_check_mark:
 
 We used 5 folds and 3 repeats to tune the hyperparameters of each model. The models evaluated include:
 
+## Model Descriptions
 * **Null Model (null)**: Predicts the most frequent class, serving as a benchmark for model comparison.
-
-* **Naive Bayes (nbayes)**: Assumes independence between features, serving as a basic classification model for model comparison.
 
 * **Logistic Regression (lm)**: Establishes a standard predictive baseline.
 
-* **Random Forest (rf)**: Captures complex relationships through decision tress.
+* **Random Forest (rf)**: Captures complex relationships through decision trees.
 
-  - `trees = 1000`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
+  - `trees`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
 
   - `mtry`: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
   
   - `min_n`: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
   
-  - Set seed to 765921 to ensure reproducibility.
+  - Has seen generally strong performance throughout this course. So it was chosen. 
+  
+  - Low mtry andd min_n were selectedd to prevent overfitting and get better predictions, large trees were selected in order to improve the range of the model covering more possiblities ultimately helping to find the best one. 
+  
 
 * **Boosted Tree (bt)**: Improves predictions by sequentially correcting errors.
 
-  - `trees = 1000`, `mtry`, and `min_n` make up this model as well.
+  - `trees = 5`, `mtry`, and `min_n` make up this model as well.
   
   - `learn_rate`: Controls how much each new tree contributes to the final model in gradient boosting (smaller learning rate makes training slower but improves generalization).
   
-  - Set seed to 765921 to ensure reproducibility.
-
+  - Has also seen impressive performance throughout this course. Particularly in prediction problem 
+  
+  - Similar reasoning for the rf
+  
 * **Elastic Net (en)**: Enhances feature selection by combining the benefits of Lasso and Ridge regularization.
 
   - `penalty`: Determines the overall strength of regularization (lower values reduce regularization, allowing for more complex models).
@@ -163,53 +167,129 @@ We used 5 folds and 3 repeats to tune the hyperparameters of each model. The mod
 
   - `neighbors`: The number of nearest neighbors used for making predictions (smaller value makes the model more sensitive to local patterns).
   
-  - Set seed to 582 to ensure reproducibility.
+* **Neural Network (nnet)**: Learns complex, non-linear relationships through interconnected layers of neurons.
 
-### Recipes/Pre-Processing 
+  - `hidden_units`: Number of units in the hidden layer (controls the capacity of the network).
+  
+  - `penalty`: Regularization strength to avoid overfitting (weight decay).
+  
+  - `epochs`: Number of training iterations (more epochs allow longer training but risk overfitting). 
+  
+  - Decided on less in order to prioritize timing. But still tried to balance strength by not being too low. 
+  
+* **Multivariate Adaptive Regression Splines (mars)**: Models non-linearities and interactions with piecewise linear functions.
+
+  - `num_terms`: Number of terms (basis functions) in the model (controls complexity).
+  
+  - `prod_degree`: Maximum interaction degree among terms (e.g., 1 for additive, 2 for pairwise).
+  
+  - Wanted to encourage complexity so selected num terms and pairwise interaction degrees accordingly. 
+  
+* **Support Vector Machine – Polynomial Kernel (svm_poly)**: Captures complex decision boundaries using a polynomial transformation of the input space.
+
+  - `cost`: Regularization parameter controlling margin size and misclassification.
+  
+  - `degree`: Degree of the polynomial kernel (higher values create more complex boundaries).
+  
+  - `scale_factor`: Scales the polynomial kernel's inputs.
+  
+* **Support Vector Machine – Radial Basis Function Kernel (svm_rbf)**: Uses a Gaussian (RBF) kernel to model highly non-linear relationships.
+
+  - `cost`: Regularization strength (higher values penalize misclassifications more).
+  
+  - `rbf_sigma`: Controls the spread of the RBF kernel (smaller sigma results in more flexible decision boundaries).
+  
+* **Ensemble (stack)**: Combines predictions from multiple models to enhance robustness and accuracy.
+
+  - Typically stacks predictions from base models like rf, bt, en, knn using a meta-learner (e.g., logistic regression).
+  
+  - Improves generalization by leveraging the strengths of individual models.
+  
+  - As expected weighting heavily on bt and rf models as they turned out to be top performers. 
+  
+### Recipes/Pre-Processing :white_check_mark:
 
 The following recipes were created for the models:
 
-**Basic Recipe for Logistic Regression, Baselines, and Elastic Net**
+### Recipes Summary
 
-For the basic recipe for the logistic regression model, baseline models, and elastic net model, I applied the following transformations:
+#### **Null Model**
 
-* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+- Removal of variables: `price`, `last_review`, `name`, `host_name`, `id`, and `host_id` were removed as they are either redundant or irrelevant.
+- Imputation: Missing numeric predictors were imputed using the median; categorical predictors were imputed using the mode.
+- One-hot encoding: All categorical predictors were converted into binary dummy variables.
+- Zero-variance filter: Predictors with zero variance were removed.
+- Normalization: Numeric predictors were standardized to have a mean of 0 and a standard deviation of 1.
 
-* One-hot encoding: Categorical predictors were one-hot encoded to convert them into a format that machine learning algorithms can interpret.
+#### **Linear Regression (lm)**
 
-* Zero-variance: Features with zero variance were removed as they carry no useful information for prediction.
+Includes all steps in the null model recipe, **plus**:
 
-**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+- Interaction terms: Added interactions between:
+  - `reviews_per_month` × `availability_365`
+  - `reviews_per_month` × `number_of_reviews`
+- Full normalization: All predictors, both numeric and dummy variables, were normalized.
 
-The advanced recipe incorporated **additional** steps to improve the model's ability to generalize:
+#### **Boosted Tree (bt)**
 
-* Handling novel factor levels: This created a binary variable for any factor levels that were unseen during training, ensuring that the model can handle new categories in unseen data.
+Same as the linear model recipe **except normalization is omitted**, since tree-based models do not require it.
 
-* Correlation: Highly correlated numeric predictors (with a correlation above 0.8) were removed to reduce multicollinearity, which would negatively affect model performance.
+#### **Boosted Tree Improved (bt2)**
 
-* Yeo-Johnson transformation: This was applied to the numeric predictors to normalize them, ensuring the data is more normally distributed.
+Extends the basic boosted tree recipe by adding:
 
-* Normalization: Numeric predictors were standardized to have zero mean and unit variance, which helps linear models perform better by reducing the influence of variables with large scales.
+- Handling novel categories: Used `step_unknown()` and `step_novel()` to account for unseen factor levels at prediction time.
 
-* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture complex relationships between features that could affect the target outcome.
+#### **Multivariate Adaptive Regression Splines (mars)**
 
-**Basic Recipe for Boosted Tree, Random Forest, Nearest Neighbor**
+A simplified recipe:
 
-For the basic recipe for the tree-based models, I applied the following transformations:
+- Removes the same variables as others.
+- Imputation: Applied to both numeric and categorical predictors.
+- Zero-variance filter: Removes uninformative predictors.
+- No encoding or normalization is applied, assuming MARS handles them internally or is robust to scale differences.
 
-* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+#### **Support Vector Machine (svm)**
 
-* Zero-variance: Categorical predictors with zero variance were removed, ensuring only relevant information was fed into the models.
+- Removes the same set of variables.
+- Imputation for numeric and categorical predictors.
+- Low-frequency category grouping: Rare factor levels (less than 1%) were grouped using `step_other()`.
+- One-hot encoding applied to all categorical predictors.
+- Zero-variance predictors removed.
+- All predictors were normalized to aid SVM convergence and performance.
 
-* One-hot encoding: Categorical predictors were one-hot encoded, making them compatible with tree-based algorithms that require numeric inputs.
+#### **Neural Network (nn)**
 
-**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+Similar to the linear model recipe:
 
-The advanced recipe for tree-based models incorporated **additional** steps to improve model performance:
+- Removes the same variables.
+- Imputation, one-hot encoding, and interaction terms included.
+- Normalizes **only numeric** predictors (not dummy variables).
+- Zero-variance predictors removed.
 
-* Handling novel factor levels: Any unseen factor levels were handled by creating binary variables for new categories.
+#### **Random Forest (rf)**
 
-* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture non-linear relationships between features and improve performance.
+- Same preprocessing as other tree-based models: variable removal, imputation, dummy encoding, and zero-variance removal.
+- Low-frequency categories grouped using `step_other()`.
+
+#### **Random Forest Improved (rf2)**
+
+Builds on the random forest recipe by adding:
+
+- Handling novel/unseen factor levels via `step_novel()` and `step_unknown()`.
+- Correlation filter: Highly correlated numeric variables (threshold = 0.9) were removed to avoid redundancy.
+- Removed interaction terms as per professor recommendation.
+
+#### **K-Nearest Neighbors (knn)**
+
+- Same preprocessing as SVM:
+  - Variable removal
+  - Imputation
+  - Grouping rare categories
+  - One-hot encoding
+  - Zero-variance filtering
+  - Full normalization
+
 
 All in all, these preprocessing steps and feature engineering transformations were crucial in preparing the dataset for the models and improving their predictive accuracy. Each step was thoughtfully tailored to the specific requirements of the models, ensuring the most relevant features were used while minimizing noise and multicollinearity.
 
