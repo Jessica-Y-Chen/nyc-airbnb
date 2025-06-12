@@ -86,11 +86,8 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
-<<<<<<< HEAD
 ## Data quality & complexity check
 
-=======
->>>>>>> 15ae52df49a02fef633479e1858b404b5f974d32
 ### Missingness
 
 ```{r}
@@ -365,6 +362,27 @@ In terms of further exploration, further tuning could be explored, especially fo
 All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.
 
 ## Model Refinement
+
+### Random Forest  
+![Autoplot of Random Forest Tuned Parameters Results](./plots/rf_param_results.png){#fig-rf-param-results}
+
+To further refine the Random Forest model using a newly engineered recipe, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, `mtry` seemed to have the lowest RMSE values from 5 to 15, `trees` seemed to have better RMSE results from 300 to 1000, and `min_n` had a few low RMSE values between the ranges 2 to 29.
+
+However, we found that the autoplot was somewhat difficult to interpret, making it challenging to find exactly which parameter ranges gave the best RMSE results, thus I also looked for the original Random Forest model's best parameters. 
+
+```{r}
+#| label: tbl-rf-best-params
+#| tbl-cap: Original Random Forest 
+#| echo: false
+#| eval: true
+
+load(here("results/best_rf_param_results.rda"))
+best_rf_param_results %>% 
+  kable()
+
+```
+
+In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values fall into the ranges from the autoplot observations, thus we decided to use these parameters values to refine the new Random Forest model. 
 
 ## Final Model Analysis
 
