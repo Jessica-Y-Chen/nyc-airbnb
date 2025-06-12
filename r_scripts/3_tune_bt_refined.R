@@ -22,7 +22,7 @@ load(here("results/bt_tuned.rda"))
 # load pre-processing/feature engineering/recipe ----
 load(here("recipes/airbnb_recipe_bt2.rda"))
 
-bt_param_results <- autoplot(bt_tuned, metric = "rmse")
+bt_param_results <- autoplot(bt_tuned, metric = "rmse") + theme_minimal()
 
 ggsave(filename = here::here("plots/bt_tuned.png"),
        plot = bt_param_results,
@@ -53,8 +53,8 @@ bt2_params <- hardhat::extract_parameter_set_dials(bt_spec) |>
   update(
     trees = trees(c(400, 3000)),                
     min_n = min_n(c(5, 50)),                  
-    mtry = mtry(c(50, 300)),
-    learn_rate = learn_rate(c(-3, 3)) 
+    mtry = mtry(c(1, 234)),
+    learn_rate = learn_rate(c(-3, -0.1)) 
   )
 
 # build tuning grid
@@ -72,6 +72,7 @@ tic("Refined Boosted Tree") # start clock
 bt2_tuned <- bt2_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
+    grid = bt2_grid,
     control = control_grid(
       save_workflow = TRUE,
       save_pred = TRUE
@@ -96,6 +97,8 @@ stopCluster(c1)
 # write out results (fitted/trained workflows) ----
 save(bt2_tuned, tictoc_bt2_tuned, file = here("results/bt2_tuned.rda"))
 
-bt2_tuned_plot <- autoplot(bt2_tuned) + theme_minimal()
+load(here("results/bt2_tuned.rda"))
+
+bt2_tuned_plot <- autoplot(bt2_tuned, metric = "rmse") + theme_minimal()
 
 ggsave("plots/bt2_tuned_plot.png", bt2_tuned_plot)

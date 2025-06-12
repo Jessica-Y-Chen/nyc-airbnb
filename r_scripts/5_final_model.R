@@ -1,5 +1,5 @@
 # Final Project ----
-# Final model
+# Final model analysis
 
 # load packages ----
 library(tidyverse)
@@ -27,11 +27,3 @@ ensemble_pred_final <- predict(ensemble_stack2, new_data = airbnb_test) %>%
   )
 
 save(ensemble_pred_final, file = here("results/ensemble_pred_final.rda"))
-
-ensemble_pred_final %>%
-  metrics(truth = price_log10, estimate = .pred) %>%
-  filter(.metric == "rmse")
-
-ensemble_pred_final %>%
-  metrics(truth = price, estimate = pred_price) %>%
-  filter(.metric == "rmse")

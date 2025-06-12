@@ -57,7 +57,7 @@ load(here("data/airbnb_data.rda"))
 
 :::
 
-## Introduction
+## Introduction :white_check_mark:
 
 Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
 
@@ -65,7 +65,7 @@ This prediction problem is meaningful in both practical and exploratory ways. Fo
 
 As a group, this topic interests us as it relates to travel and spending. As college students on a budget, we often wonder whether certain listings are overpriced or underpriced relative to their amenities. Therefore, through this project, we hope to learn more.
 
-## Data Overview
+## Data Overview :white_check_mark:
 
 We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. This data was then compiled and maintained by a Kaggle contributor, and it contains variables on location, price, host information, availability, reviews, and more.
 
@@ -114,48 +114,51 @@ In terms of missingness, we see that it is contained to four variables: `name`, 
 
 ## Methods
 
-### Data Splitting
+### Data Splitting :white_check_mark:
 
-Given the substantial size of the dataset, I split the data into **75% training** and **25% testing**, which results in 8,999 observations for training and 3,001 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, I used a seed of 1824 for splitting my data. Without setting a seed, the splits and resampling would be random every time the code is run.
+Given the substantial size of the dataset, we split the data into **75% training** and **25% testing**, which results in 36,661 observations for training and 12,223 for testing, ensuring sufficient data for model evaluation. For reproducibility purposes, we used a seed of 567309 for splitting the data. Without setting a seed, the splits and resampling would be random every time the code is run.
 
-### Assessment Metrics
+### Assessment Metrics :white_check_mark:
 
-To measure model performance for this binary classification problem, I utilized the following metrics:
+To measure model performance for this regression problem, we utilized:
 
-* **Accuracy**: the proportion of correct predictions across both classes
+* **Root Mean Squarred Error (RMSE)**: how far off a model's predictions are from the actual value on average
 
-* **Matthews correlation coefficient (MCC)**: a robust metric for imbalanced datasets as it accounts for all four combinations of the confusion matrix: True Positives, True Negatives, False Positives, and False Negatives
+  * Lower values mean better performance
+  * Uses the same units as what you're trying to predict
 
-* **F1 metric (F-score or F-measure)**: balances false positives and false negatives, especially useful if the dataset is imbalanced. 
+### Modeling Approach :white_check_mark:
 
-### Modeling Approach
+We used 5 folds and 3 repeats to tune the hyperparameters of each model. The models evaluated include:
 
-I used 10-fold cross-validation with 5 repeats to tune the hyperparameters of each model. The models evaluated include:
-
+## Model Descriptions
 * **Null Model (null)**: Predicts the most frequent class, serving as a benchmark for model comparison.
-
-* **Naive Bayes (nbayes)**: Assumes independence between features, serving as a basic classification model for model comparison.
 
 * **Logistic Regression (lm)**: Establishes a standard predictive baseline.
 
-* **Random Forest (rf)**: Captures complex relationships through decision tress.
+* **Random Forest (rf)**: Captures complex relationships through decision trees.
 
-  - `trees = 1000`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
+  - `trees`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
 
   - `mtry`: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
   
   - `min_n`: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
   
-  - Set seed to 765921 to ensure reproducibility.
+  - Has seen generally strong performance throughout this course. So it was chosen. 
+  
+  - Low mtry andd min_n were selectedd to prevent overfitting and get better predictions, large trees were selected in order to improve the range of the model covering more possiblities ultimately helping to find the best one. 
+  
 
 * **Boosted Tree (bt)**: Improves predictions by sequentially correcting errors.
 
-  - `trees = 1000`, `mtry`, and `min_n` make up this model as well.
+  - `trees = 5`, `mtry`, and `min_n` make up this model as well.
   
   - `learn_rate`: Controls how much each new tree contributes to the final model in gradient boosting (smaller learning rate makes training slower but improves generalization).
   
-  - Set seed to 765921 to ensure reproducibility.
-
+  - Has also seen impressive performance throughout this course. Particularly in prediction problem 
+  
+  - Similar reasoning for the rf
+  
 * **Elastic Net (en)**: Enhances feature selection by combining the benefits of Lasso and Ridge regularization.
 
   - `penalty`: Determines the overall strength of regularization (lower values reduce regularization, allowing for more complex models).
@@ -166,94 +169,158 @@ I used 10-fold cross-validation with 5 repeats to tune the hyperparameters of ea
 
   - `neighbors`: The number of nearest neighbors used for making predictions (smaller value makes the model more sensitive to local patterns).
   
-  - Set seed to 582 to ensure reproducibility.
+* **Neural Network (nnet)**: Learns complex, non-linear relationships through interconnected layers of neurons.
 
-### Recipes/Pre-Processing 
+  - `hidden_units`: Number of units in the hidden layer (controls the capacity of the network).
+  
+  - `penalty`: Regularization strength to avoid overfitting (weight decay).
+  
+  - `epochs`: Number of training iterations (more epochs allow longer training but risk overfitting). 
+  
+  - Decided on less in order to prioritize timing. But still tried to balance strength by not being too low. 
+  
+* **Multivariate Adaptive Regression Splines (mars)**: Models non-linearities and interactions with piecewise linear functions.
+
+  - `num_terms`: Number of terms (basis functions) in the model (controls complexity).
+  
+  - `prod_degree`: Maximum interaction degree among terms (e.g., 1 for additive, 2 for pairwise).
+  
+  - Wanted to encourage complexity so selected num terms and pairwise interaction degrees accordingly. 
+  
+* **Support Vector Machine – Polynomial Kernel (svm_poly)**: Captures complex decision boundaries using a polynomial transformation of the input space.
+
+  - `cost`: Regularization parameter controlling margin size and misclassification.
+  
+  - `degree`: Degree of the polynomial kernel (higher values create more complex boundaries).
+  
+  - `scale_factor`: Scales the polynomial kernel's inputs.
+  
+* **Support Vector Machine – Radial Basis Function Kernel (svm_rbf)**: Uses a Gaussian (RBF) kernel to model highly non-linear relationships.
+
+  - `cost`: Regularization strength (higher values penalize misclassifications more).
+  
+  - `rbf_sigma`: Controls the spread of the RBF kernel (smaller sigma results in more flexible decision boundaries).
+  
+* **Ensemble (stack)**: Combines predictions from multiple models to enhance robustness and accuracy.
+
+  - Typically stacks predictions from base models like rf, bt, en, knn using a meta-learner (e.g., logistic regression).
+  
+  - Improves generalization by leveraging the strengths of individual models.
+  
+  - As expected weighting heavily on bt and rf models as they turned out to be top performers. 
+  
+### Recipes/Pre-Processing :white_check_mark:
 
 The following recipes were created for the models:
 
-**Basic Recipe for Logistic Regression, Baselines, and Elastic Net**
+### Recipes Summary
 
-For the basic recipe for the logistic regression model, baseline models, and elastic net model, I applied the following transformations:
+#### **Null Model**
 
-* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+- Removal of variables: `price`, `last_review`, `name`, `host_name`, `id`, and `host_id` were removed as they are either redundant or irrelevant.
+- Imputation: Missing numeric predictors were imputed using the median; categorical predictors were imputed using the mode.
+- One-hot encoding: All categorical predictors were converted into binary dummy variables.
+- Zero-variance filter: Predictors with zero variance were removed.
+- Normalization: Numeric predictors were standardized to have a mean of 0 and a standard deviation of 1.
 
-* One-hot encoding: Categorical predictors were one-hot encoded to convert them into a format that machine learning algorithms can interpret.
+#### **Linear Regression (lm)**
 
-* Zero-variance: Features with zero variance were removed as they carry no useful information for prediction.
+Includes all steps in the null model recipe, **plus**:
 
-**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+- Interaction terms: Added interactions between:
+  - `reviews_per_month` × `availability_365`
+  - `reviews_per_month` × `number_of_reviews`
+- Full normalization: All predictors, both numeric and dummy variables, were normalized.
 
-The advanced recipe incorporated **additional** steps to improve the model's ability to generalize:
+#### **Boosted Tree (bt)**
 
-* Handling novel factor levels: This created a binary variable for any factor levels that were unseen during training, ensuring that the model can handle new categories in unseen data.
+Same as the linear model recipe **except normalization is omitted**, since tree-based models do not require it.
 
-* Correlation: Highly correlated numeric predictors (with a correlation above 0.8) were removed to reduce multicollinearity, which would negatively affect model performance.
+#### **Boosted Tree Improved (bt2)**
 
-* Yeo-Johnson transformation: This was applied to the numeric predictors to normalize them, ensuring the data is more normally distributed.
+Extends the basic boosted tree recipe by adding:
 
-* Normalization: Numeric predictors were standardized to have zero mean and unit variance, which helps linear models perform better by reducing the influence of variables with large scales.
+- Handling novel categories: Used `step_unknown()` and `step_novel()` to account for unseen factor levels at prediction time.
 
-* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture complex relationships between features that could affect the target outcome.
+#### **Multivariate Adaptive Regression Splines (mars)**
 
-**Basic Recipe for Boosted Tree, Random Forest, Nearest Neighbor**
+A simplified recipe:
 
-For the basic recipe for the tree-based models, I applied the following transformations:
+- Removes the same variables as others.
+- Imputation: Applied to both numeric and categorical predictors.
+- Zero-variance filter: Removes uninformative predictors.
+- No encoding or normalization is applied, assuming MARS handles them internally or is robust to scale differences.
 
-* Removal of `ID` variable: The `ID` variable was removed since it is a unique identifier and does not contribute to the predictive power of the model.
+#### **Support Vector Machine (svm)**
 
-* Zero-variance: Categorical predictors with zero variance were removed, ensuring only relevant information was fed into the models.
+- Removes the same set of variables.
+- Imputation for numeric and categorical predictors.
+- Low-frequency category grouping: Rare factor levels (less than 1%) were grouped using `step_other()`.
+- One-hot encoding applied to all categorical predictors.
+- Zero-variance predictors removed.
+- All predictors were normalized to aid SVM convergence and performance.
 
-* One-hot encoding: Categorical predictors were one-hot encoded, making them compatible with tree-based algorithms that require numeric inputs.
+#### **Neural Network (nn)**
 
-**Advanced Recipe for Logistic Regression, Baselines, and Elastic Net**
+Similar to the linear model recipe:
 
-The advanced recipe for tree-based models incorporated **additional** steps to improve model performance:
+- Removes the same variables.
+- Imputation, one-hot encoding, and interaction terms included.
+- Normalizes **only numeric** predictors (not dummy variables).
+- Zero-variance predictors removed.
 
-* Handling novel factor levels: Any unseen factor levels were handled by creating binary variables for new categories.
+#### **Random Forest (rf)**
 
-* Interaction terms: Specific interactions between variables (sleep hours and physical activity, caffeine intake and stress level) were added to allow the models to capture non-linear relationships between features and improve performance.
+- Same preprocessing as other tree-based models: variable removal, imputation, dummy encoding, and zero-variance removal.
+- Low-frequency categories grouped using `step_other()`.
+
+#### **Random Forest Improved (rf2)**
+
+Builds on the random forest recipe by adding:
+
+- Handling novel/unseen factor levels via `step_novel()` and `step_unknown()`.
+- Correlation filter: Highly correlated numeric variables (threshold = 0.9) were removed to avoid redundancy.
+- Removed interaction terms as per professor recommendation.
+
+#### **K-Nearest Neighbors (knn)**
+
+- Same preprocessing as SVM:
+  - Variable removal
+  - Imputation
+  - Grouping rare categories
+  - One-hot encoding
+  - Zero-variance filtering
+  - Full normalization
+
 
 All in all, these preprocessing steps and feature engineering transformations were crucial in preparing the dataset for the models and improving their predictive accuracy. Each step was thoughtfully tailored to the specific requirements of the models, ensuring the most relevant features were used while minimizing noise and multicollinearity.
 
 ## Model Building & Selection
 
-### Assessment Metrics
-
-For this project, the primary evaluation metric used to compare model performance and determine the final model was **accuracy**. Given the binary classification task of predicting anxiety attack severity, accuracy was selected as the most appropriate metric to identify how well each model performs in distinguishing between high and low severity cases. Alongside this, **F-score** and **Matthews correlation coefficient (MCC)** were also calculated to provide a more comprehensive understanding of model performance.
-
 ### Best Performing Model Results
 
-The following table summarizes the key metrics for the top-performing models, highlighting their accuracy, F-score, and MCC.
+The following table summarizes the key metrics for the top-performing models, highlighting their RMSE, standard error, and best tuning parameters.
 
 ```{r}
 #| label: tbl-best-models
-#| tbl-cap: The Best of Each Model Ordered by Accuracy
+#| tbl-cap: The Best of Each Model Ordered by RMSE
 #| echo: false
-#| eval: false
 
-model_results |> 
-  collect_metrics() |> 
-  select(wflow_id, .config, .metric, mean, std_err) |>
-  pivot_wider(names_from = .metric, values_from = c(mean, std_err)) |>
-  group_by(wflow_id) |> 
-  slice_max(mean_accuracy, n = 1) |>
-  slice_max(mean_f_meas, n = 1) |>
-  slice_max(mean_mcc, n = 1) |>
-  ungroup() |>
-  arrange(-mean_accuracy) |>
-  select(
-    model = wflow_id,
-    configuration = .config,
-    mean_accuracy,
-    std_err_accuracy,
-    mean_f_meas,
-    std_err_f_meas,
-    mean_mcc,
-    std_err_mcc
-  ) |>
-  kable(digits = 4)
+load(here("results/models_rmse.rda")) 
+
+models_rmse %>%
+  mutate(
+    RMSE = round(RMSE, 3)
+  ) %>%
+  knitr::kable()
 ```
+
+As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. **whoever did mars expand on this please**
+
+The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
+
+
+### old stuff idk
 
 @tbl-best-models shows that of all the models, the **Random Forest** model performed better than all other models though the Refined K-Nearest Neighbor model was close given the standard deviations and the means. To explore this more in detail, the table below shows the best combination of hyperparameters per model. 
 
@@ -384,128 +451,95 @@ best_rf_param_results %>%
 
 In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values fall into the ranges from the autoplot observations, thus we decided to use these parameters values to refine the new Random Forest model. 
 
+The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
+
+```{r}
+#| label: tbl-best-models2
+#| tbl-cap: The Best of Each Model Ordered by RMSE Including Refined Models
+#| echo: false
+
+load(here("results/models_rmse2.rda")) 
+
+models_rmse2 %>%
+  mutate(
+    RMSE = round(RMSE, 3)
+  ) %>%
+  knitr::kable()
+```
+
+**other ppl add their stuff above**
+
+
+![Blend of models in original ensemble model](plots/ensemble_blend_fig.png){#fig-ens1}
+
+![Penalties in original ensemble model](plots/ensemble_blend_fig2.png){#fig-ens2}
+
+As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
+
+![Blend of models in refined ensemble model](plots/ensemble_ref_blend_fig.png){#fig-ens3}
+
+![Penalties in refined ensemble model](plots/ensemble_ref_blend_fig2.png){#fig-ens4}
+
+In observing @fig-ens4, we can see that expanding the range of penalty values to smaller values made an improvement, as the best perfoming ensemble model had the smallest penalty of 0.0000000001. Additionally, adding the random forest model as an ensemble member also improved its performance, as in observing @fig-ens3, the models that made it into the final ensemble model were only the boosted tree and random forest models.
+
+This refined ensemble model was our final and winning model, as it had the lowest RMSE by far. It combined the best aspects of the next best performing models, the random forest and boosted tree models, allowing us to create the most accurate predictive model we could.
+
+
 ## Final Model Analysis
 
-### Fitting the Final Model
-
-For the final model, the Random Forest model with `mtry = 1` and `min_n = 11` was used. Below, the performance of the final model on the test data will be assessed using the three metrics.
+For the final model, the refined ensemble model with a penalty of 0.0000000001, with the boosted tree and random forest models, was used. 
 
 ```{r}
-#| label: tbl-final-fit
-#| tbl-cap: Final Performance Metrics for Random Forest Model
+#| label: tbl-log
+#| tbl-cap: Performance Metrics of Final Model on Log10 Scale
 #| echo: false
-#| eval: false
 
-final_preds <- final_fit %>%
-  predict(new_data = anxiety_test) %>%
-  bind_cols(anxiety_test |> select(Severity))
+load(here("results/ensemble_metrics_log.rda"))
 
-f_meas_val <- f_meas(final_preds, truth = Severity, estimate = .pred_class)
-mcc_val <- mcc(final_preds, truth = Severity, estimate = .pred_class)
-
-final_preds |> metrics(
-  truth = Severity, 
-  estimate = .pred_class
-) |>
-  filter(!.metric %in% "kap") |>
-  bind_rows(f_meas_val, mcc_val) |>
-  rename(
-    Metric = .metric,
-    Estimator = .estimator,
-    Estimate = .estimate
-  ) |>
-  kable(digits = 4)
+ensemble_metrics_log %>%
+  knitr::kable()
 ```
 
-Evidently, @tbl-final-fit shows that the model correctly classifies about 50.35% of the instances, which is only marginally better than random guessing, which is 50% for a binary classification problem. Therefore, this suggests that the model does not provide a substantial improvement in predictability. In terms of the F1-score, the model balances precision and recall, meaning it does not strongly favor either metric. With a value of 0.4890, the model struggles to meaningfully distinguish between low-severity and high-severity anxiety attacks. Lastly, the MCC value should ideally be closer to 1 as the estimated value of 0.0069 suggests that the model has little to no predictive power beyond random guessing.
+![Observed vs predicted values for Price (log10)](plots/ensemble_log.png){#fig-ens5}
 
-### Model Performance Evaluation
+As seen in @tbl-log, it appears that the model on a log10 scale is fairly accurate. Its RMSE is around 0.185, which outperforms all of the different model types we previously tried except for the two ensemble models. Notably, it performed significantly worse than the two ensemble models, which had RMSEs of 0.113 and 0.147. This suggests that the ensemble models may have been overfitted to the training data. The MAE suggests that the average absolute error is around 0.13, which also suggests the model is fairly accurate. The R^2 of 0.619 states that around 61.9% of the variation in the outcome is explained by the model, which means the model is moderately accurate/strong. The MAPE states that our model predictions are off by around 6.3% on average, which also suggests the model is quite strong. Finally, around 80.6% of the predicted values are within 10% of the true value, which is very good. As seen in @fig-ens5, there are some notable outliers where the actual price log 10 is higher than the predicted price log 10, but overall it fits relatively well around the line.
 
 ```{r}
-#| label: fig-conf-mat
-#| fig-cap: Confusion Matrix Heatmap for Random Forest Model
+#| label: tbl-fin
+#| tbl-cap: Performance Metrics of Final Model on Original Scale
 #| echo: false
-#| eval: false
 
-final_preds |>
-  mutate(
-    Severity = recode(Severity, `0` = "Low\nSeverity", `1` = "High\nSeverity"),
-    .pred_class = recode(.pred_class, `0` = "Low\nSeverity", `1` = "High\nSeverity")
-  ) |> 
-  conf_mat(
-    truth = Severity, 
-    estimate = .pred_class
-  ) |>
-    autoplot(type = "heatmap")
+load(here("results/ensemble_metrics.rda"))
+
+ensemble_metrics %>%
+  knitr::kable()
 ```
 
-@fig-conf-mat compares the predicted and actual classifications for the severity of anxiety attacks in a confusion matrix.
+![Observed vs predicted values for Price](plots/ensemble_orig.png){#fig-ens6}
 
-* True Positives: The model correctly predicted `High Severity` for 713 cases. 
+After transforming the values back to the original scale, our model appears to be performing much more poorly. As seen in @tbl-fin, its RMSE is around 238, showing that on average, predicted prices deviate from actual values by $238, which is very high. However, it seems as this is due to a couple very large outliers, as the MAE is much lower, at $55. This states the average absolute error is around $55, and MAE is much less sensitive to large errors than RMSE. The R^2, however, also suggests that our model performs quite poorly, stating that only 13.9% of the variation in the outcome is explained by the model. Additionally, the MAPE suggests our model predictions are off by 30.7% on average, which is quite high. Finally, only around 24.2% of our predicted prices are within 10% of the original price value. This suggests that when transformed back to the original scale of dollars, our model performs quite poorly. As seen in @fig-ens6, it appears that this is due to a couple extreme, very expensive outliers. Because of these large outliers and respective large errors in prediction, it brings our overall model predictive accuracy down.
 
-* True Negatives: The model correctly predicted `Low Severity` for 798 cases. 
-
-* False Positives: The model incorrectly predicted `High Severity` for 784 `Low Severity` cases. 
-
-* False Negatives: The model incorrectly predicted `Low Severity` for 706 `High Severity` cases. 
-
-From this, we see that the model has similar errors in both directions as the high counts for false positives and false negatives suggest the model struggles to distinguish between low and high severity anxiety attacks. Interestingly enough, the numbers are relatively close across categories, implying the model is not significantly biased toward one class yet still fails to classify numerous cases correctly.
-
-### Comparison and Analysis
-
-To determine whether building this predictive model was worth the effort, we can compare its performance to the baseline null model. This model serves as a benchmark, often predicting the majority class or using random guessing.
-
-```{r}
-#| label: tbl-comparison
-#| tbl-cap: Final Random Forest Model Compared to Null Model
-#| echo: false
-#| eval: false
-
-final_metrics <- final_preds |> metrics(
-  truth = Severity, 
-  estimate = .pred_class
-) |>
-  filter(!.metric %in% "kap") |>
-  bind_rows(f_meas_val, mcc_val) |>
-  pivot_wider(
-    names_from = .metric, 
-    values_from = .estimate
-  ) |>
-  select(-.estimator)
-
-null_metrics <- model_results |> 
-  collect_metrics() |> 
-  filter(wflow_id == "null") |>
-  select(
-    .metric, 
-    mean
-  ) |>
-  pivot_wider(
-    names_from = .metric, 
-    values_from = mean
-  )
-
-bind_rows(
-  final_metrics |> mutate(model = "Random Forest"),
-  null_metrics |> mutate(model = "Null")
-) |>
-  relocate(model) |>
-  kable(digits = 4)
-```
-
-@tbl-comparison reveals marginal improvement in accuracy and low MCC, suggesting that the prediction model is slightly better than random guessing. In fact, the model struggles with distinguishing between low and high severity, again raising concerns about its practical use. 
-
-Furthermore, given the small improvement, the effort of tuning different models and preprocessing may not be justified unless further refinements improve performance significantly. Because the model's predictive power is evidently weak, outside of this dataset, this model may not capture enough meaningful patterns in the data to be useful.
+However, although the model performed poorly on the original data, it was still worth the effort of building the predictive model. It still performed significantly better than the null model in @tbl-best-models2, which had an RMSE on the log 10 scale of 0.304, which was significantly worse than the 0.185 of the final model in @tbl-log. The features of the final ensemble model that made it the best were the fact that it was able to leverage the best aspects of the best performing models, boosted tree and random forest. The boosted tree and random forest models that comprised the ensemble model also seemed to have performed the best as they are good at fitting nonlinearity.
 
 ## Conclusion
 
-All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
+In conclusion, the final ensemble model, comprising of boosted tree and random forest models with a blend penalty of 0.0000000001, demonstrated a reasonable performance, particularly on the log-transformed scale. With an RMSE of 0.185, MAE of 0.130, R² of 0.619, and over 80% of predictions falling within 10% of the true log-transformed values, the model captured much of the underlying structure in the data and outperformed the null model by a substantial margin. These results suggest that the ensemble effectively leveraged the strengths of its constituent models.
 
-## References
+However, when transformed back to the original price scale, the model's performance declined significantly. The RMSE increased to $238, and only 24.2% of predictions fell within 10% of the true value. This degradation is largely due to the presence of a few extreme outliers in the price distribution, which heavily impacted metrics sensitive to large errors such as RMSE and R^2. Despite this, the model’s MAE remained relatively low at $55, indicating that for the majority of cases, prediction errors were still reasonable.
 
-Choudhary, A. Anxiety Attack Factors, Symptoms, and Severity [Dataset]. Kaggle. [https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity](https://www.kaggle.com/datasets/ashaychoudhary/anxiety-attack-factors-symptoms-and-severity?resource=download)^[This dataset has been deleted since first accessed.]
+In regards to next steps and future work, one clear next step would be to experiment with techniques to better handle outliers. Additionally, further tuning or incorporating more advanced ensembling techniques may help improve accuracy on both the transformed and original scales. It may also be valuable to explore feature engineering or additional predictors that could explain variance in high-price observations. Finally, future research could examine whether modeling price in categories or bins, rather than as a continuous variable, might improve interpretability and stability.
+
+Overall, while performance on the dollar scale was imperfect, the model demonstrated meaningful predictive power and offers a strong foundation for iterative improvement.
+
+## References :white_check_mark:
+
+Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)
 
 ## Comment on Generative AI Use
+
+For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. The generative AI tool we used was ChatGPT.
+
+##### old stuff idk
 
 For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out @tbl-best-models as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.
 

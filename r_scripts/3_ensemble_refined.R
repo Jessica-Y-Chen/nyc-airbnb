@@ -19,7 +19,7 @@ set.seed(765921)
 load(here("data/airbnb_folds.rda"))
 load(here("data/airbnb_train.rda"))
 load(here("data/airbnb_test.rda"))
-load(here("results/bt2_tuned.rda"))  
+load(here("results/bt_tuned.rda"))  
 load(here("results/nn_tuned.rda"))  
 load(here("results/rf_tuned_refined.rda"))
 
@@ -36,7 +36,7 @@ blend_penalty <- c(10^(-10:-1))
 
 ensemble_stack_blend2 = ensemble_stack <- stacks() %>%
   add_candidates(nn_tuned) %>%
-  add_candidates(bt2_tuned) %>%
+  add_candidates(bt_tuned) %>%
   add_candidates(rf_tuned_refined) %>%
   blend_predictions(penalty = blend_penalty, control = control_stack_grid())
 
