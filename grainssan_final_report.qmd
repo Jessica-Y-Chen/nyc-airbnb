@@ -336,7 +336,9 @@ best_rf_param_results %>%
 
 ```
 
-In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model. 
+In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model.
+
+Building onto the original random forest recipe, we decided to add `step_unknown` and `step_novel` for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fitting to the testing set. We also decided to add `step_corr` with a threshold at 0.9 to remove highly correlated numeric variables to prevent redundancy. Initially, we added `step_interact` between variables like `reviews_per_month` and `availability_365` to see if they'd be an indicator of `price`, however, with Random Forest, the model already finds interactions between variables automatically. Adding this step to recipe may be counterproductive as it may add noise to the model or result in a longer run time. 
 
 The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
 
