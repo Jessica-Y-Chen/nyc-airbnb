@@ -86,8 +86,6 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
-## Data quality & complexity check
-
 ### Missingness
 
 ```{r}
@@ -435,7 +433,7 @@ All in all, the Random Forest model is the best performing model given the accur
 
 To further refine the Random Forest model using a newly engineered recipe, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, `mtry` seemed to have the lowest RMSE values from 5 to 15, `trees` seemed to have better RMSE results from 300 to 1000, and `min_n` had a few low RMSE values between the ranges 2 to 29.
 
-However, we found that the autoplot was somewhat difficult to interpret, making it challenging to find exactly which parameter ranges gave the best RMSE results, thus I also looked for the original Random Forest model's best parameters. 
+However, we found that the autoplot was somewhat difficult to interpret, making it challenging to find exactly which parameter ranges gave the best RMSE results, thus we also looked for the original Random Forest model's best parameters. 
 
 ```{r}
 #| label: tbl-rf-best-params
@@ -449,7 +447,7 @@ best_rf_param_results %>%
 
 ```
 
-In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values fall into the ranges from the autoplot observations, thus we decided to use these parameters values to refine the new Random Forest model. 
+In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model. 
 
 The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
 
@@ -538,10 +536,6 @@ Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.
 ## Comment on Generative AI Use
 
 For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. The generative AI tool we used was ChatGPT.
-
-##### old stuff idk
-
-For generative AI use, I used it to troubleshoot when I ran into trouble trying to commit and push my changes. I initially tried to save and write out @tbl-best-models as an RDA file, but the file ended up being too big to push to Github. Despite trying to delete the file and undo changes I committed, I kept getting an error message saying that there was a remote error because the file was too big. Therefore, I used ChatGPT to help me delete the file through my terminal.
 
 ## Appendix: Technical Information
 
