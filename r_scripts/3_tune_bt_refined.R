@@ -53,8 +53,8 @@ bt2_params <- hardhat::extract_parameter_set_dials(bt_spec) |>
   update(
     trees = trees(c(400, 3000)),                
     min_n = min_n(c(5, 50)),                  
-    mtry = mtry(c(50, 300)),
-    learn_rate = learn_rate(c(-3, 3)) 
+    mtry = mtry(c(1, 234)),
+    learn_rate = learn_rate(c(-3, -0.1)) 
   )
 
 # build tuning grid
@@ -72,6 +72,7 @@ tic("Refined Boosted Tree") # start clock
 bt2_tuned <- bt2_wflow %>%
   tune_grid(
     resamples = airbnb_folds,
+    grid = bt2_grid,
     control = control_grid(
       save_workflow = TRUE,
       save_pred = TRUE
