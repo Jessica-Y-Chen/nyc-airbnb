@@ -451,132 +451,61 @@ models_rmse2 %>%
 
 ![Penalties in original ensemble model](plots/ensemble_blend_fig2.png){#fig-ens2}
 
-As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model, added the refined boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
+As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
 
 ![Blend of models in refined ensemble model](plots/ensemble_ref_blend_fig.png){#fig-ens3}
 
 ![Penalties in refined ensemble model](plots/ensemble_ref_blend_fig2.png){#fig-ens4}
 
-In observing @fig-ens4, we can see that expanding the range of penalty values to smaller values made an improvement, as the best perfoming ensemble model had the smallest penalty of 0.0000000001. Additionally, adding the random forest model as an ensemble member also improved its performance, as in observing @fig-ens3, the models that made it into the final ensemble model were only the boosted tree and random forest models. 
+In observing @fig-ens4, we can see that expanding the range of penalty values to smaller values made an improvement, as the best perfoming ensemble model had the smallest penalty of 0.0000000001. Additionally, adding the random forest model as an ensemble member also improved its performance, as in observing @fig-ens3, the models that made it into the final ensemble model were only the boosted tree and random forest models.
 
 This refined ensemble model was our final and winning model, as it had the lowest RMSE by far. It combined the best aspects of the next best performing models, the random forest and boosted tree models, allowing us to create the most accurate predictive model we could.
 
 ## Final Model Analysis
 
-### Fitting the Final Model
-
-For the final model, the Random Forest model with `mtry = 1` and `min_n = 11` was used. Below, the performance of the final model on the test data will be assessed using the three metrics.
+For the final model, the refined ensemble model with a penalty of 0.0000000001, with the boosted tree and random forest models, was used. 
 
 ```{r}
-#| label: tbl-final-fit
-#| tbl-cap: Final Performance Metrics for Random Forest Model
+#| label: tbl-log
+#| tbl-cap: Performance Metrics of Final Model on Log10 Scale
 #| echo: false
-#| eval: false
 
-final_preds <- final_fit %>%
-  predict(new_data = anxiety_test) %>%
-  bind_cols(anxiety_test |> select(Severity))
+load(here("results/ensemble_metrics_log.rda"))
 
-f_meas_val <- f_meas(final_preds, truth = Severity, estimate = .pred_class)
-mcc_val <- mcc(final_preds, truth = Severity, estimate = .pred_class)
-
-final_preds |> metrics(
-  truth = Severity, 
-  estimate = .pred_class
-) |>
-  filter(!.metric %in% "kap") |>
-  bind_rows(f_meas_val, mcc_val) |>
-  rename(
-    Metric = .metric,
-    Estimator = .estimator,
-    Estimate = .estimate
-  ) |>
-  kable(digits = 4)
+ensemble_metrics_log %>%
+  knitr::kable()
 ```
 
-Evidently, @tbl-final-fit shows that the model correctly classifies about 50.35% of the instances, which is only marginally better than random guessing, which is 50% for a binary classification problem. Therefore, this suggests that the model does not provide a substantial improvement in predictability. In terms of the F1-score, the model balances precision and recall, meaning it does not strongly favor either metric. With a value of 0.4890, the model struggles to meaningfully distinguish between low-severity and high-severity anxiety attacks. Lastly, the MCC value should ideally be closer to 1 as the estimated value of 0.0069 suggests that the model has little to no predictive power beyond random guessing.
+![Observed vs predicted values for Price (log10)](plots/ensemble_log.png){#fig-ens5}
 
-### Model Performance Evaluation
+As seen in @tbl-log, it appears that the model on a log10 scale is fairly accurate. Its RMSE is around 0.185, which outperforms all of the different model types we previously tried except for the two ensemble models. Notably, it performed significantly worse than the two ensemble models, which had RMSEs of 0.113 and 0.147. This suggests that the ensemble models may have been overfitted to the training data. The MAE suggests that the average absolute error is around 0.13, which also suggests the model is fairly accurate. The R^2 of 0.619 states that around 61.9% of the variation in the outcome is explained by the model, which means the model is moderately accurate/strong. The MAPE states that our model predictions are off by around 6.3% on average, which also suggests the model is quite strong. Finally, around 80.6% of the predicted values are within 10% of the true value, which is very good. As seen in @fig-ens5, there are some notable outliers where the actual price log 10 is higher than the predicted price log 10, but overall it fits relatively well around the line.
 
 ```{r}
-#| label: fig-conf-mat
-#| fig-cap: Confusion Matrix Heatmap for Random Forest Model
+#| label: tbl-fin
+#| tbl-cap: Performance Metrics of Final Model on Original Scale
 #| echo: false
-#| eval: false
 
-final_preds |>
-  mutate(
-    Severity = recode(Severity, `0` = "Low\nSeverity", `1` = "High\nSeverity"),
-    .pred_class = recode(.pred_class, `0` = "Low\nSeverity", `1` = "High\nSeverity")
-  ) |> 
-  conf_mat(
-    truth = Severity, 
-    estimate = .pred_class
-  ) |>
-    autoplot(type = "heatmap")
+load(here("results/ensemble_metrics.rda"))
+
+ensemble_metrics %>%
+  knitr::kable()
 ```
 
-@fig-conf-mat compares the predicted and actual classifications for the severity of anxiety attacks in a confusion matrix.
+![Observed vs predicted values for Price](plots/ensemble_orig.png){#fig-ens6}
 
-* True Positives: The model correctly predicted `High Severity` for 713 cases. 
+After transforming the values back to the original scale, our model appears to be performing much more poorly. As seen in @tbl-fin, its RMSE is around 238, showing that on average, predicted prices deviate from actual values by $238, which is very high. However, it seems as this is due to a couple very large outliers, as the MAE is much lower, at $55. This states the average absolute error is around $55, and MAE is much less sensitive to large errors than RMSE. The R^2, however, also suggests that our model performs quite poorly, stating that only 13.9% of the variation in the outcome is explained by the model. Additionally, the MAPE suggests our model predictions are off by 30.7% on average, which is quite high. Finally, only around 24.2% of our predicted prices are within 10% of the original price value. This suggests that when transformed back to the original scale of dollars, our model performs quite poorly. As seen in @fig-ens6, it appears that this is due to a couple extreme, very expensive outliers. Because of these large outliers and respective large errors in prediction, it brings our overall model predictive accuracy down.
 
-* True Negatives: The model correctly predicted `Low Severity` for 798 cases. 
-
-* False Positives: The model incorrectly predicted `High Severity` for 784 `Low Severity` cases. 
-
-* False Negatives: The model incorrectly predicted `Low Severity` for 706 `High Severity` cases. 
-
-From this, we see that the model has similar errors in both directions as the high counts for false positives and false negatives suggest the model struggles to distinguish between low and high severity anxiety attacks. Interestingly enough, the numbers are relatively close across categories, implying the model is not significantly biased toward one class yet still fails to classify numerous cases correctly.
-
-### Comparison and Analysis
-
-To determine whether building this predictive model was worth the effort, we can compare its performance to the baseline null model. This model serves as a benchmark, often predicting the majority class or using random guessing.
-
-```{r}
-#| label: tbl-comparison
-#| tbl-cap: Final Random Forest Model Compared to Null Model
-#| echo: false
-#| eval: false
-
-final_metrics <- final_preds |> metrics(
-  truth = Severity, 
-  estimate = .pred_class
-) |>
-  filter(!.metric %in% "kap") |>
-  bind_rows(f_meas_val, mcc_val) |>
-  pivot_wider(
-    names_from = .metric, 
-    values_from = .estimate
-  ) |>
-  select(-.estimator)
-
-null_metrics <- model_results |> 
-  collect_metrics() |> 
-  filter(wflow_id == "null") |>
-  select(
-    .metric, 
-    mean
-  ) |>
-  pivot_wider(
-    names_from = .metric, 
-    values_from = mean
-  )
-
-bind_rows(
-  final_metrics |> mutate(model = "Random Forest"),
-  null_metrics |> mutate(model = "Null")
-) |>
-  relocate(model) |>
-  kable(digits = 4)
-```
-
-@tbl-comparison reveals marginal improvement in accuracy and low MCC, suggesting that the prediction model is slightly better than random guessing. In fact, the model struggles with distinguishing between low and high severity, again raising concerns about its practical use. 
-
-Furthermore, given the small improvement, the effort of tuning different models and preprocessing may not be justified unless further refinements improve performance significantly. Because the model's predictive power is evidently weak, outside of this dataset, this model may not capture enough meaningful patterns in the data to be useful.
+However, although the model performed poorly on the original data, it was still worth the effort of building the predictive model. It still performed significantly better than the null model in @tbl-best-models2, which had an RMSE on the log 10 scale of 0.304, which was significantly worse than the 0.185 of the final model in @tbl-log. The features of the final ensemble model that made it the best were the fact that it was able to leverage the best aspects of the best performing models, boosted tree and random forest. The boosted tree and random forest models that comprised the ensemble model also seemed to have performed the best as they are good at fitting nonlinearity.
 
 ## Conclusion
 
-All in all, the final Random Forest model, with 1 predictor/feature randomly selected at each split and a minimum of 11 observations required in a node for it to be split further, showed slightly better performance than the baseline model, with an accuracy of 50.35%, F1 metric of 48.9%, and MCC of 0.0069. However, these results suggest that the model does not significantly improve over random guessing, as the null model was able to achieve an accuracy of 50.11%.
+In conclusion, the final ensemble model, comprising of boosted tree and random forest models with a blend penalty of 0.0000000001, demonstrated a reasonable performance, particularly on the log-transformed scale. With an RMSE of 0.185, MAE of 0.130, R² of 0.619, and over 80% of predictions falling within 10% of the true log-transformed values, the model captured much of the underlying structure in the data and outperformed the null model by a substantial margin. These results suggest that the ensemble effectively leveraged the strengths of its constituent models.
+
+However, when transformed back to the original price scale, the model's performance declined significantly. The RMSE increased to $238, and only 24.2% of predictions fell within 10% of the true value. This degradation is largely due to the presence of a few extreme outliers in the price distribution, which heavily impacted metrics sensitive to large errors such as RMSE and R^2. Despite this, the model’s MAE remained relatively low at $55, indicating that for the majority of cases, prediction errors were still reasonable.
+
+In regards to next steps and future work, one clear next step would be to experiment with techniques to better handle outliers. Additionally, further tuning or incorporating more advanced ensembling techniques may help improve accuracy on both the transformed and original scales. It may also be valuable to explore feature engineering or additional predictors that could explain variance in high-price observations. Finally, future research could examine whether modeling price in categories or bins, rather than as a continuous variable, might improve interpretability and stability.
+
+Overall, while performance on the dollar scale was imperfect, the model demonstrated meaningful predictive power and offers a strong foundation for iterative improvement.
 
 ## References :white_check_mark:
 

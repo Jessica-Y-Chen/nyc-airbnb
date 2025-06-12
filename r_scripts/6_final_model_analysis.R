@@ -86,3 +86,5 @@ ggsave(
   width = 6,
   height = 6
 )
+
+save(ensemble_metrics, file = here("results/ensemble_metrics.rda"))
