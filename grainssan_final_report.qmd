@@ -86,7 +86,7 @@ tibble(
 
 @tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
-### Missingness
+### Missingness :white_check_mark:
 
 ```{r}
 #| label: tbl-missingness-eda
@@ -100,7 +100,7 @@ tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missin
 
 In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing from `last_review` and `reviews_per_month` will have to be imputed later on. 
 
-### Distribution of Target Variable
+### Distribution of Target Variable :white_check_mark:
 
 ![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](./plots/initial_distribution.png){#fig-initial-distribution}
 
@@ -110,7 +110,7 @@ In terms of missingness, we see that it is contained to four variables: `name`, 
 
 @fig-log10-distribution shows that after applying a logarithmic transformation, the data is now more normally distributed. However, we still see a number of outliers on both extremes and several highs-and-lows throughout the distribution. 
 
-## Methods
+## Methods :white_check_mark:
 
 ### Data Splitting :white_check_mark:
 
@@ -129,7 +129,7 @@ To measure model performance for this regression problem, we utilized:
 
 We used 5 folds and 3 repeats to tune the hyperparameters of each model. The models evaluated include:
 
-## Model Descriptions
+### Model Descriptions :white_check_mark:
 * **Null Model (null)**: Predicts the most frequent class, serving as a benchmark for model comparison.
 
 * **Logistic Regression (lm)**: Establishes a standard predictive baseline.
@@ -144,7 +144,7 @@ We used 5 folds and 3 repeats to tune the hyperparameters of each model. The mod
   
   - Has seen generally strong performance throughout this course. So it was chosen. 
   
-  - Low mtry andd min_n were selectedd to prevent overfitting and get better predictions, large trees were selected in order to improve the range of the model covering more possiblities ultimately helping to find the best one. 
+  - Low mtry andd min_n were selected to prevent overfitting and get better predictions, large trees were selected in order to improve the range of the model covering more possiblities ultimately helping to find the best one. 
   
 
 * **Boosted Tree (bt)**: Improves predictions by sequentially correcting errors.
@@ -210,8 +210,6 @@ We used 5 folds and 3 repeats to tune the hyperparameters of each model. The mod
 ### Recipes/Pre-Processing :white_check_mark:
 
 The following recipes were created for the models:
-
-### Recipes Summary
 
 #### **Null Model**
 
@@ -317,121 +315,12 @@ As seen in @tbl-best-models, the null model performed the worst by far. This is 
 
 The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
 
-
-### old stuff idk
-
-@tbl-best-models shows that of all the models, the **Random Forest** model performed better than all other models though the Refined K-Nearest Neighbor model was close given the standard deviations and the means. To explore this more in detail, the table below shows the best combination of hyperparameters per model. 
-
-```{r}
-#| label: tbl-best-hyperparams
-#| tbl-cap: The Best Hyperparameters of Every Tuned Model 
-#| echo: false
-#| eval: false
-
-knn_metrics <- knn_tuned |>
-  collect_metrics() |>
-  select(neighbors, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-knn_metrics_refined <- knn_tuned_refined |>
-  collect_metrics() |>
-  select(neighbors, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-bind_rows(knn_metrics, knn_metrics_refined) |>
-  mutate(
-    model = c("Nearest Neighbor", "Refined Nearest Neighbor")) |>
-  rename(configuration = .config) |>
-  relocate(model) |>
-  arrange(-accuracy) |>
-  kable(digits = 4)
-
-en_metrics <- en_tuned |>
-  collect_metrics() |>
-  select(penalty, mixture, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-en_metrics_refined <- en_tuned_refined |>
-  collect_metrics() |>
-  select(penalty, mixture, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-bind_rows(en_metrics, en_metrics_refined) |>
-  mutate(model = c("Elastic Net", "Refined Elastic Net")) |>
-  rename(configuration = .config) |>
-  relocate(model) |>
-  arrange(-accuracy) |>
-  kable(digits = 4)
-
-bt_metrics <- bt_tuned |>
-  collect_metrics() |>
-  select(mtry, min_n, learn_rate, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-bt_metrics_refined <- bt_tuned_refined |>
-  collect_metrics() |>
-  select(mtry, min_n, learn_rate, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-bind_rows(bt_metrics, bt_metrics_refined) |>
-  mutate(model = c("Boosted Tree", "Refined Boosted Tree")) |>
-  rename(configuration = .config) |>
-  arrange(-accuracy) |>
-  relocate(model) |>
-  kable(digits = 4)
-
-rf_metrics <- rf_tuned |>
-  collect_metrics() |>
-  select(mtry, min_n, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-rf_metrics_refined <- rf_tuned_refined |>
-  collect_metrics() |>
-  select(mtry, min_n, .config, .metric, mean) |>
-  pivot_wider(names_from = .metric, values_from = mean) |>
-  arrange(-accuracy) |>
-  head(1)
-
-bind_rows(rf_metrics, rf_metrics_refined) |>
-  mutate(model = c("Random Forest", "Refined Random Forest")) |>
-  rename(configuration = .config) |>
-  arrange(-accuracy) |>
-  relocate(model) |>
-  kable(digits = 4)
-```
-
-To review and analyze the tuning parameters seen in @tbl-best-hyperparams:
-
-* Nearest Neighbor models were tuned by adjusting the number of `neighbors`. Both the basic and refined versions show similar F-measures but slightly different accuracy and MCC values, suggesting that small changes in the number of neighbors did not drastically impact model performance.
-
-* Elastic Net models had hyperparameters for `penalty` and `mixture.` Here, the refined version performed slightly worse in terms of accuracy and MCC. Here, `penalty` or regularization strength is lower in the refined model, which means less shrinkage in coefficients.
-
-* Boosted Tree models and Random Forest models showed some promising performance with the refined Boosted Tree model having the highest F-measure of 0.5407. These models did not necessarily benefit from further refinement, but the performance differences between the basic and refined versions were minimal.
-
-In terms of further exploration, further tuning could be explored, especially for the Elastic Net and Random Forest models as the hyperparameter configurations were either at the extremes or appeared to have small effects on performance. For the Random Forest and Boosted Tree models as well, adjusting `mtry`, `min_n`, and `learn_rate` with more granular steps may reveal further optimization. Lastly, for the Nearest Neighbor models, exploring a broader range of neighbor values might uncover better-performing configurations as well. 
-
-All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.
-
 ## Model Refinement
 
-### Random Forest  
+### Random Forest
 ![Autoplot of Random Forest Tuned Parameters Results](./plots/rf_param_results.png){#fig-rf-param-results}
 
-To further refine the Random Forest model using a newly engineered recipe, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, `mtry` seemed to have the lowest RMSE values from 5 to 15, `trees` seemed to have better RMSE results from 300 to 1000, and `min_n` had a few low RMSE values between the ranges 2 to 29.
+As the third best performing model with a RMSE value of 0.188, as seen in @tbl-best-models, we decided to further refine Random Forest by tuning its parameters and adding a more complex recipe. To do this, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, `mtry` seemed to have the lowest RMSE values from 5 to 15, `trees` seemed to have better RMSE results from 300 to 1000, and `min_n` had a few low RMSE values between the ranges 2 to 29.
 
 However, we found that the autoplot was somewhat difficult to interpret, making it challenging to find exactly which parameter ranges gave the best RMSE results, thus we also looked for the original Random Forest model's best parameters. 
 
