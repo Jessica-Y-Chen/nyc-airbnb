@@ -217,36 +217,28 @@ All in all, these preprocessing steps and feature engineering transformations we
 
 ### Best Performing Model Results
 
-The following table summarizes the key metrics for the top-performing models, highlighting their accuracy, F-score, and MCC.
+The following table summarizes the key metrics for the top-performing models, highlighting their RMSE, standard error, and best tuning parameters.
 
 ```{r}
 #| label: tbl-best-models
-#| tbl-cap: The Best of Each Model Ordered by Accuracy
+#| tbl-cap: The Best of Each Model Ordered by RMSE
 #| echo: false
-#| eval: false
 
-model_results |> 
-  collect_metrics() |> 
-  select(wflow_id, .config, .metric, mean, std_err) |>
-  pivot_wider(names_from = .metric, values_from = c(mean, std_err)) |>
-  group_by(wflow_id) |> 
-  slice_max(mean_accuracy, n = 1) |>
-  slice_max(mean_f_meas, n = 1) |>
-  slice_max(mean_mcc, n = 1) |>
-  ungroup() |>
-  arrange(-mean_accuracy) |>
-  select(
-    model = wflow_id,
-    configuration = .config,
-    mean_accuracy,
-    std_err_accuracy,
-    mean_f_meas,
-    std_err_f_meas,
-    mean_mcc,
-    std_err_mcc
-  ) |>
-  kable(digits = 4)
+load(here("results/models_rmse.rda")) 
+
+models_rmse %>%
+  mutate(
+    RMSE = round(RMSE, 3)
+  ) %>%
+  knitr::kable()
 ```
+
+As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. **whoever did mars expand on this please**
+
+The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
+
+
+### old stuff idk
 
 @tbl-best-models shows that of all the models, the **Random Forest** model performed better than all other models though the Refined K-Nearest Neighbor model was close given the standard deviations and the means. To explore this more in detail, the table below shows the best combination of hyperparameters per model. 
 
@@ -355,6 +347,39 @@ In terms of further exploration, further tuning could be explored, especially fo
 All in all, the Random Forest model is the best performing model given the accuracy of 0.5085 and MCC of 0.0170. While the refined Boosted Tree model had the highest F-measure value, the Random Forest model has the highest values for the other two metrics. Therefore, I will fit the Random Forest model with the testing set data to then evaluate the generalizability.
 
 ## Model Refinement
+
+The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
+
+```{r}
+#| label: tbl-best-models2
+#| tbl-cap: The Best of Each Model Ordered by RMSE Including Refined Models
+#| echo: false
+
+load(here("results/models_rmse2.rda")) 
+
+models_rmse2 %>%
+  mutate(
+    RMSE = round(RMSE, 3)
+  ) %>%
+  knitr::kable()
+```
+
+**other ppl add their stuff above**
+
+
+![Blend of models in original ensemble model](plots/ensemble_blend_fig.png){#fig-ens1}
+
+![Penalties in original ensemble model](plots/ensemble_blend_fig2.png){#fig-ens2}
+
+As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model, added the refined boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
+
+![Blend of models in refined ensemble model](plots/ensemble_ref_blend_fig.png){#fig-ens3}
+
+![Penalties in refined ensemble model](plots/ensemble_ref_blend_fig2.png){#fig-ens4}
+
+In observing @fig-ens4, we can see that expanding the range of penalty values to smaller values made an improvement, as the best perfoming ensemble model had the smallest penalty of 0.0000000001. Additionally, adding the random forest model as an ensemble member also improved its performance, as in observing @fig-ens3, the models that made it into the final ensemble model were only the boosted tree and random forest models. 
+
+This refined ensemble model was our final and winning model, as it had the lowest RMSE by far. It combined the best aspects of the next best performing models, the random forest and boosted tree models, allowing us to create the most accurate predictive model we could.
 
 ## Final Model Analysis
 
