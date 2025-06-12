@@ -317,6 +317,25 @@ The model that performed the best in @tbl-best-models was the ensemble model, wi
 
 ## Model Refinement
 
+### Boosted Tree
+![Autoplot of Boosted Tree Tuned Parameters Results](./plots/bt_param_results.png){#fig-bt-param-results}
+
+Taking a closer look at the Boosted Tree model for performing second best with a RMSE value of 0.188 in @tbl-best-models, @fig-bt-param-results shows the model's specific combination of parameters. The RMSE values peak here and there, prompting us to adjust the parameter ranges based on those that yielded the lowest possible RMSE value in @fig-bt-param-results. To elaborate, `mtry` had low RMSE values close to 0, 75, 100, and 250. On the other hand, `trees` stayed close to 0 between 1500 and 2000, while a `learn_rate` greater than -2 produced better performance. Lastly, `min_n` between 5 and 40, with the exception of 25 through 30, yielded better results as well.
+
+To see the best possible combination of these four parameters, @tbl-bt-best-params organized the same information shown in @fig-bt-best-params.
+
+```{r}
+#| label: tbl-bt-best-params
+#| tbl-cap: Original Boosted Tree 
+#| echo: false
+#| eval: true
+
+load(here("results/best_bt_param_results.rda"))
+best_bt_param_results %>% 
+  kable()
+
+```
+
 ### Random Forest
 ![Autoplot of Random Forest Tuned Parameters Results](./plots/rf_param_results.png){#fig-rf-param-results}
 

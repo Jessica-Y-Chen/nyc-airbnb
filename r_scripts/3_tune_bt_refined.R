@@ -24,7 +24,7 @@ load(here("recipes/airbnb_recipe_bt2.rda"))
 
 bt_param_results <- autoplot(bt_tuned, metric = "rmse") + theme_minimal()
 
-ggsave(filename = here::here("plots/bt_tuned.png"),
+ggsave(filename = here::here("plots/bt_param_results.png"),
        plot = bt_param_results,
        width = 5,
        height = 3.5)
