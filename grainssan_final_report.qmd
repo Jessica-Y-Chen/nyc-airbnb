@@ -315,9 +315,13 @@ As seen in @tbl-best-models, the null model performed the worst by far. This is 
 
 The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
 
-## Model Refinement
+There also appears to be a relationship between run time and model performance. Given that the more intensive modeling approaches took hours to run, these also yielded lower RMSE values. In fact, the RMSE for the ensemble model was about half of the RMSE value for the null model, which acted as a benchmark/jumping off point.
 
-### Boosted Tree :white_check_mark:
+The boosted tree and random forest models were the next best models, respectively. Therefore, we decided to further refine these models below.
+
+## Model Refinement :white_check_mark:
+
+### Boosted Tree
 
 ![Autoplot of Boosted Tree Tuned Parameters Results](./plots/bt_param_results.png){#fig-bt-param-results}
 
@@ -402,15 +406,11 @@ models_rmse2 %>%
   knitr::kable()
 ```
 
-**other ppl add their stuff above**
-
-
 ![Blend of models in original ensemble model](plots/ensemble_blend_fig.png){#fig-ens1}
 
 ![Penalties in original ensemble model](plots/ensemble_blend_fig2.png){#fig-ens2}
 
 As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
-
 ![Blend of models in refined ensemble model](plots/ensemble_ref_blend_fig.png){#fig-ens3}
 
 ![Penalties in refined ensemble model](plots/ensemble_ref_blend_fig2.png){#fig-ens4}
@@ -419,8 +419,7 @@ In observing @fig-ens4, we can see that expanding the range of penalty values to
 
 This refined ensemble model was our final and winning model, as it had the lowest RMSE by far. It combined the best aspects of the next best performing models, the random forest and boosted tree models, allowing us to create the most accurate predictive model we could.
 
-
-## Final Model Analysis
+## Final Model Analysis :white_check_mark:
 
 For the final model, the refined ensemble model with a penalty of 0.0000000001, with the boosted tree and random forest models, was used. 
 
@@ -456,7 +455,7 @@ After transforming the values back to the original scale, our model appears to b
 
 However, although the model performed poorly on the original data, it was still worth the effort of building the predictive model. It still performed significantly better than the null model in @tbl-best-models2, which had an RMSE on the log 10 scale of 0.304, which was significantly worse than the 0.185 of the final model in @tbl-log. The features of the final ensemble model that made it the best were the fact that it was able to leverage the best aspects of the best performing models, boosted tree and random forest. The boosted tree and random forest models that comprised the ensemble model also seemed to have performed the best as they are good at fitting nonlinearity.
 
-## Conclusion
+## Conclusion :white_check_mark:
 
 In conclusion, the final ensemble model, comprising of boosted tree and random forest models with a blend penalty of 0.0000000001, demonstrated a reasonable performance, particularly on the log-transformed scale. With an RMSE of 0.185, MAE of 0.130, R² of 0.619, and over 80% of predictions falling within 10% of the true log-transformed values, the model captured much of the underlying structure in the data and outperformed the null model by a substantial margin. These results suggest that the ensemble effectively leveraged the strengths of its constituent models.
 
@@ -470,160 +469,9 @@ Overall, while performance on the dollar scale was imperfect, the model demonstr
 
 Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)
 
-## Comment on Generative AI Use
+## Comment on Generative AI Use :white_check_mark:
 
 For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. The generative AI tool we used was ChatGPT.
 
-## Appendix: Technical Information
-
-## Appendix: EDA {#appendix-eda}
-
-### Distribution
-
-@fig-initial-distro graphs the initial distribution of the dataset, showing a normal distribution in how individuals rated the severity of their anxiety attack. 
-
-### Missingness
-
-As seen in @tbl-missing, there are no missing values present in the dataset. Therefore, there is no reason to further impute or clean the data to address missingness specifically. 
-
-```{r}
-#| label: tbl-missing
-#| tbl-cap: Number of Missing Values for each Variable
-#| echo: false
-#| eval: false
-
-colSums(is.na(anxiety_data)) |> kable()
-```
-
-### Cleaning
-
-@tbl-summary shows the initial summary statistics and description of each variable in the dataset.
-
-```{r}
-#| label: tbl-summary
-#| tbl-cap: Summary of each Variable
-#| echo: false
-#| eval: false
-
-summary(anxiety_data) |> kable()
-
-```
-
-The dataset appears to be in relatively good shape, as seen in @tbl-summary, though it still could use some tidying based on the following observations:
-
-- **Character variables:** `Gender`, `Occupation`, `Smoking`, `Family History of Anxiety`, `Dizziness`, `Medication`, and `Recent Major Life Event` are all `character` variables but would be more useful as factors.
-
-- **Naming:** Columns like `Sleep Hours`, `Physical Activity (hrs/week)`, `Caffeine Intake (mg/day)`, and others have spaces and/or parentheses in the name. Therefore, these should be renamed to avoid issues later on.
-
-@tbl-clean-summary shows the dataset after cleaning and appropriate changes made.
-
-## Appendix: Tuning Analysis
-
-### Boosted Tree Model
-
-```{r}
-#| label: fig-bt-autoplot
-#| fig-cap: Tuning Parameters for Boosted Tree Model
-#| echo: false
-#| eval: false
-
-autoplot(bt_tuned)
-```
-
-For the basic model shown in @fig-bt-autoplot, as `mtry` increases on the left, the accuracy and MCC decrease, suggesting that adding more predictors randomly selected each split does not necessarily improve performance. As `learn_rate` increases, accuracy initially improves but then declines, showing a peak at an intermediate value. On top of this, too high a `learn_rate` can lead to instabilty, while too low a value can lead to underfitting as seen in the decrease then slight uptick in F-measure and MCC near the end. Lastly, the optimal `min_n` is likely somewhere in the middle, balancing generalization and performance as seen in the up-and-down nature of the three metric graphs.
-
-### Refined Boosted Tree Model
-
-```{r}
-#| label: fig-bt-refined-autoplot
-#| fig-cap: Tuning Parameters for Refined Boosted Tree Model
-#| echo: false
-#| eval: false
-
-autoplot(bt_tuned_refined)
-```
-
-Looking at the refined model shown in @fig-bt-refined-autoplot, the graphs for `mtry`, `learn_rate`, and `min_n` show virtually the same trends as the basic model. However, it is important to note the difference in y-axis scale, meaning the refined version is performing worse than the first though the same trends are visible. The only differences would be that the ups-and-downs have become more visible in the graphs for the refined version.
-
-### Elastic Net Model
-
-```{r}
-#| label: fig-en-autoplot
-#| fig-cap: Tuning Parameters for Elastic Net Model
-#| echo: false
-#| eval: false
-
-autoplot(en_tuned)
-```
-
-@fig-en-autoplot shows that balancing `penalty` and `mixture` requires thorough analysis within a narrow range. Lower proportions of lasso penalty allow for more flexibility though it may increase overfitting. On the other hand, higher amounts of regularization force coefficients to be zero. Therefore, looking at the three graphs, the lowest and highest values of `penalty` show similar accuracy rates as the `mixture` increases at the end. However, for the intermediate values, they have more extreme peaks and low points but perform best in the middle range of `mixture`. 
-
-### Refined Elastic Net Model
-
-```{r}
-#| label: fig-en-refined-autoplot
-#| fig-cap: Tuning Parameters for Refined Elastic Net Model
-#| echo: false
-#| eval: false
-
-autoplot(en_tuned_refined)
-```
-
-@fig-en-refined-autoplot shows somewhat similar patterns as seen in @fig-en-autoplot. However, the highest proportion of lasso penalty appears to perform much worse. Here, we see that the refined version generally performs better than the former version given the y-axis scale. Furthermore, the model appears to perform the best when `penalty` is close to 0 and `mixture` is close to 1.
-
-### K-Nearest Neighbors Model
-
-```{r}
-#| label: fig-knn-autoplot
-#| fig-cap: Tuning Parameters for K-Nearest Neighbors Model
-#| echo: false
-#| eval: false
-
-autoplot(knn_tuned)
-```
-
-Looking at @fig-knn-autoplot, the steady increase in all three metrics suggest that further exploration should be done beyond 10 neighbors. At `neighbors = 10`, the graphs are still on the rise, and so, expanding the range would allow us to see if 10 is the optimal value or if there is a better hyperparameter value outside of this range. Interestingly enough, all three metrics here show a great improvement from `neighbors = 5` to `neighbors = 6`.
-
-### Refined K-Nearest Neighbors Model
-
-```{r}
-#| label: fig-knn-refined-autoplot
-#| fig-cap: Tuning Parameters for Refined K-Nearest Neighbors Model
-#| echo: false
-#| eval: false
-
-autoplot(knn_tuned_refined)
-```
-
-Unlike @fig-knn-autoplot, @fig-knn-refined-autoplot shows a spike in all three metrics before a steady decline. Therefore, this suggests that the refined model achieves optimal performance at an intermediate value of `neighbors = 7`. Towards the end of the graphs, however, the metrics start to show an increase, which could require further exploration beyond the provided range.
-
-### Random Forest Model
-
-```{r}
-#| label: fig-rf-autoplot
-#| fig-cap: Tuning Parameters for Random Tree Model
-#| echo: false
-#| eval: false
-
-autoplot(rf_tuned)
-```
-
-@fig-rf-autoplot shows that as `mtry` increases, the accuracy and MCC decrease. The F-measure here appears to peak at an intermediate value of `mtry = 10`. In terms of `min_n`, both the accuracy and MCC initially increase before falling significantly, jumping up once again, before falling to a similar low value. The F-score here starts high before drastically falling and rising then steadily declining. 
-
-In short, the model performs best when `mtry` is neither too low nor too high, balancing the trade-off between feature selection and model complexity. On the other hand, the irregular fluctuations in performance with `min_n` suggest that the model is sensitive to the parameter.
-
-### Refined Random Forest Model
-
-```{r}
-#| label: fig-rf-refined-autoplot
-#| fig-cap: Tuning Parameters for Refined Random Tree Model
-#| echo: false
-#| eval: false
-
-autoplot(rf_tuned_refined)
-```
-
-@fig-rf-refined-autoplot exhibits somewhat of a similar trend as seen in @fig-rf-autoplot. However, its performance appears slightly worse overall in terms of accuracy, MCC, and F-measure as seen in the lower y-axis scales. Here, we see that some of the more extreme high and low inconsistencies have smoothed out but also introduced greater variability in performance.
-
-
+Additionally, with four group members working on the same project directory, ChatGPT was used to troubleshoot issues with merging committed changes between pushes and pulls.
 
