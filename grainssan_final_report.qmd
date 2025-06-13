@@ -392,7 +392,7 @@ However, we found that the autoplot was somewhat difficult to interpret, making 
 
 ```{r}
 #| label: tbl-rf-best-params
-#| tbl-cap: Original Random Forest 
+#| tbl-cap: Original Random Forest's best parameters 
 #| echo: false
 #| eval: true
 
