@@ -27,6 +27,8 @@ This repository contains the final project for the Grainssan analysis, developed
 
 - `grainssan_executive_summary.qmd`: Quarto document summarizing key findings  
 
+- `grainssan_executive_summary.html`: Rendered HTML version summarizing key findings  
+
 - `final-project-3-grainssan.Rproj`: RStudio project file 
 
 - `.gitignore`: Large files to be ignored by Github
