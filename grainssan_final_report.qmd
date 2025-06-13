@@ -309,7 +309,9 @@ models_rmse %>%
   knitr::kable()
 ```
 
-As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. **whoever did mars expand on this please**
+As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. Perhaps the failure in the mars model was the result of of too little num_terms as mars is highly sensitive to it and thus the grid was not wide enough to capture stronger performance. The NN model performed just better than the lm - middle of the pack - sugggesting that it was not work the time to run as lm resulted in a performance similar but with a lot less time. We wanted to try to balance the price time with accuracy and did this by trying medina levels of hidden_units and epochs, perhaps increasing epochs would have been helpful could have helped increase the performance but significantly increase time. 
+
+
 
 The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
 
@@ -469,7 +471,7 @@ Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.
 
 ## Comment on Generative AI Use :white_check_mark:
 
-For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. The generative AI tool we used was ChatGPT.
+For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. It also helped by building a skeleton we could build on when it came to writing. The generative AI tool we used was ChatGPT.
 
 Additionally, with four group members working on the same project directory, ChatGPT was used to troubleshoot issues with merging committed changes between pushes and pulls.
 
