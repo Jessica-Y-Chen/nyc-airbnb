@@ -56,8 +56,7 @@ tidymodels_prefer()
 
 Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** where we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
 
-We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. The distribution of Airbnb listing prices was severely right-skewed due to high-end listings in NYC. After applying a logarithmic transformation to the target variable `price`, the data is now more normally distributed. 
-
+We are using the **New York City Airbnb Open Data**^[Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data](https://www.kaggle.com/datasets/dgomonov/new-york-city-airbnb-open-data)] dataset, which includes publicly available Airbnb listings data for 2019 from the NYC government. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. The distribution of Airbnb listing prices was severely right-skewed due to high-end listings in NYC. After applying a logarithmic transformation to the target variable of price, the data is now more normally distributed. 
 
 ## Exploration and Analysis
 
