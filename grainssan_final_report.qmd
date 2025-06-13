@@ -59,7 +59,7 @@ load(here("data/airbnb_data.rda"))
 
 ## Introduction :white_check_mark:
 
-Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of `price`. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
+Our goal is to **predict the nightly price of an Airbnb listing in New York City** based on available listing features such as location, room type, number of reviews, and availability. This is a **regression problem** with a continuous, right-skewed target variable of price. With this, we aim to develop a model that accurately captures pricing patterns and could potentially assist hosts or customers in understanding market trends.
 
 This prediction problem is meaningful in both practical and exploratory ways. For hosts, having a data-informed way to set prices could increase bookings while staying competitive in the busy New York City short-term rental market. On the other hand, for potential guests, a clearer picture of what drives price differences could help them better evaluate their options and budget accordingly.
 
@@ -84,7 +84,7 @@ tibble(
   kable()
 ```
 
-@tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable `price`. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
+@tbl-initial-eda shows that this dataset is well-structured, making it ideal for a supervised learning task in a real-world context. It supports our regression modeling objective with a diverse set of predictors and a clearly defined continuous target variable price. The dataset includes about 49,000 observations and 16 features, allowing for an expansive exploration. Furthermore, we see that there are 10 numeric and 5 categorical variables. However, we also see that there is some missingness to address. 
 
 ### Missingness :white_check_mark:
 
@@ -98,13 +98,13 @@ tibble(Variable = names(sapply(airbnb_data, function(x) sum(is.na(x)))), `Missin
   kable()
 ```
 
-In terms of missingness, we see that it is contained to four variables: `name`, `host_name`, `last_review`, and `reviews_per_month`. For the two identifying variables `name` and `host_name`, missing values here are not concerning. However, the roughly 10,000 observations missing from `last_review` and `reviews_per_month` will have to be imputed later on. 
+In terms of missingness, we see that it is contained to four variables: name, host name, last review, and reviews per month. For the two identifying variables name and host name, missing values here are not concerning. However, the roughly 10,000 observations missing from last review and reviews per month will have to be imputed later on. 
 
 ### Distribution of Target Variable :white_check_mark:
 
 ![Boxplot and density graph visualizing the initial distribution of Airbnb listing price](./plots/initial_distribution.png){#fig-initial-distribution}
 
-@fig-initial-distribution shows that `price` is severely right skewed with a large number of outliers. This is expected, given that we are dealing with housing prices that are notoriously skewed due to expensive and high-end listings in NYC that stretch the right tail of the distribution. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
+@fig-initial-distribution shows that price is severely right skewed with a large number of outliers. This is expected, given that we are dealing with housing prices that are notoriously skewed due to expensive and high-end listings in NYC that stretch the right tail of the distribution. Since we have worked with housing prices previously, we will apply a logarithmic transformation to normalize the distribution and make the scale more manageable.
 
 ![Boxplot and density graph visualizing the distribution of Airbnb listing price after a logarithmic transformation](./plots/log10_distribution.png){#fig-log10-distribution}
 
@@ -136,76 +136,76 @@ We used 5 folds and 3 repeats to tune the hyperparameters of each model. The mod
 
 * **Random Forest (rf)**: Captures complex relationships through decision trees.
 
-  - `trees`: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
+  - trees: The total number of decision trees in an ensemble model (more trees generally improve stability and accuracy but increase computational cost).
 
-  - `mtry`: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
+  - mtry: Represents the number of predictors/features randomly selected at each split in a random forest model (smaller values increase randomness and prevent overfitting).
   
-  - `min_n`: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
+  - min n: The minimum number of observations/samples required in a node for it to be split further (smaller values lead to more detailed splits and increase complexity).
   
-  - Has seen generally strong performance throughout this course. So it was chosen. 
+  - Has seen generally strong performance throughout this course due to its nonlinear, tree-based nature.
   
-  - Low mtry andd min_n were selected to prevent overfitting and get better predictions, large trees were selected in order to improve the range of the model covering more possiblities ultimately helping to find the best one. 
+  - Low mtry and min n were selected to prevent overfitting and get better predictions, and large trees were selected in order to improve the range of the model, covering more possibilities, ultimately helping to find the best one. 
   
 
 * **Boosted Tree (bt)**: Improves predictions by sequentially correcting errors.
 
-  - `trees = 5`, `mtry`, and `min_n` make up this model as well.
+  - trees, mtry, and min n make up this model as well.
   
-  - `learn_rate`: Controls how much each new tree contributes to the final model in gradient boosting (smaller learning rate makes training slower but improves generalization).
+  - learn rate: Controls how much each new tree contributes to the final model in gradient boosting (smaller learning rate makes training slower but improves generalization).
   
-  - Has also seen impressive performance throughout this course. Particularly in prediction problem 
+  - Has also seen impressive performance throughout this course, due to its tree-based nature.
   
-  - Similar reasoning for the rf
+  - Similar reasonings as the random forest model.
   
 * **Elastic Net (en)**: Enhances feature selection by combining the benefits of Lasso and Ridge regularization.
 
-  - `penalty`: Determines the overall strength of regularization (lower values reduce regularization, allowing for more complex models).
+  - penalty: Determines the overall strength of regularization (lower values reduce regularization, allowing for more complex models).
   
-  - `mixture`: Controls the balance between Lasso (`mixture = 1`) and Ridge (`mixture = 0`) regularization in terms of handling coefficients and removing variables.
+  - mixture: Controls the balance between Lasso (mixture of 1) and Ridge (mixture of 0) regularization in terms of handling coefficients and removing variables.
 
 * **K-Nearest Neighbors (kNN or knn)**: Captures non-linear relationships between features by considering the distance between points.
 
-  - `neighbors`: The number of nearest neighbors used for making predictions (smaller value makes the model more sensitive to local patterns).
+  - neighbors: The number of nearest neighbors used for making predictions (smaller values make the model more sensitive to local patterns).
   
 * **Neural Network (nnet)**: Learns complex, non-linear relationships through interconnected layers of neurons.
 
-  - `hidden_units`: Number of units in the hidden layer (controls the capacity of the network).
+  - hidden units: Number of units in the hidden layer (controls the capacity of the network).
   
-  - `penalty`: Regularization strength to avoid overfitting (weight decay).
+  - penalty: Regularization strength to avoid overfitting (weight decay).
   
-  - `epochs`: Number of training iterations (more epochs allow longer training but risk overfitting). 
+  - epochs: Number of training iterations (more epochs allow longer training but risk overfitting). 
   
-  - Decided on less in order to prioritize timing. But still tried to balance strength by not being too low. 
+  - Decided on less in order to prioritize timing, but still tried to balance strength by not being too low. 
   
 * **Multivariate Adaptive Regression Splines (mars)**: Models non-linearities and interactions with piecewise linear functions.
 
-  - `num_terms`: Number of terms (basis functions) in the model (controls complexity).
+  - num terms: Number of terms (basis functions) in the model (controls complexity).
   
-  - `prod_degree`: Maximum interaction degree among terms (e.g., 1 for additive, 2 for pairwise).
+  - prod degree: Maximum interaction degree among terms (e.g., 1 for additive, 2 for pairwise).
   
   - Wanted to encourage complexity so selected num terms and pairwise interaction degrees accordingly. 
   
 * **Support Vector Machine – Polynomial Kernel (svm_poly)**: Captures complex decision boundaries using a polynomial transformation of the input space.
 
-  - `cost`: Regularization parameter controlling margin size and misclassification.
+  - cost: Regularization parameter controlling margin size and misclassification.
   
-  - `degree`: Degree of the polynomial kernel (higher values create more complex boundaries).
+  - degree: Degree of the polynomial kernel (higher values create more complex boundaries).
   
-  - `scale_factor`: Scales the polynomial kernel's inputs.
+  - scale factor: Scales the polynomial kernel's inputs.
   
 * **Support Vector Machine – Radial Basis Function Kernel (svm_rbf)**: Uses a Gaussian (RBF) kernel to model highly non-linear relationships.
 
-  - `cost`: Regularization strength (higher values penalize misclassifications more).
+  - cost: Regularization strength (higher values penalize misclassifications more).
   
-  - `rbf_sigma`: Controls the spread of the RBF kernel (smaller sigma results in more flexible decision boundaries).
+  - rbf sigma: Controls the spread of the RBF kernel (smaller sigma results in more flexible decision boundaries).
   
 * **Ensemble (stack)**: Combines predictions from multiple models to enhance robustness and accuracy.
 
-  - Typically stacks predictions from base models like rf, bt, en, knn using a meta-learner (e.g., logistic regression).
+  - Typically stacks predictions from base models like random forest, boosted tree, elastic net, and k nearest neighbors using a meta-learner (e.g., logistic regression).
   
   - Improves generalization by leveraging the strengths of individual models.
   
-  - As expected weighting heavily on bt and rf models as they turned out to be top performers. 
+  - As expected, final results weighted heavily on the boosted tree and random forest models as they turned out to be top performers. 
   
 ### Recipes/Pre-Processing :white_check_mark:
 
@@ -213,7 +213,7 @@ The following recipes were created for the models:
 
 #### **Null Model**
 
-- Removal of variables as they are either redundant or irrelevant.
+- Removal of redundant or irrelevant variables.
 - Imputation: Missing numeric predictors were imputed using the median; categorical predictors were imputed using the mode.
 - One-hot encoding: All categorical predictors were converted into binary dummy variables.
 - Zero-variance filter: Predictors with zero variance were removed.
@@ -266,7 +266,7 @@ Similar to the linear model recipe:
 #### **Random Forest (rf)**
 
 - Same preprocessing as other tree-based models: variable removal, imputation, dummy encoding, and zero-variance removal.
-- Low-frequency categories grouped using `step_other()`.
+- Low-frequency categories grouped into an "other" category.
 
 #### **Random Forest Improved (rf2)**
 
@@ -309,9 +309,9 @@ models_rmse %>%
   knitr::kable()
 ```
 
-As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. The failure in the mars model was the result of of too little num_terms as mars is highly sensitive to it and thus the grid was not wide enough to capture stronger performance. The NN model performed just better than the lm - middle of the pack - sugggesting that it was not work the time to run as lm resulted in a performance similar but with a lot less time. We wanted to try to balance the price time with accuracy and did this by trying medina levels of hidden_units and epochs, perhaps increasing epochs would have been helpful could have helped increase the performance but significantly increase time. 
+As seen in @tbl-best-models, the null model performed the worst by far. This is unsurprising as it is meant to show the model's predictive performance without any feature engineering or further model building. What is surprising is that the Mars model performed worse than the baseline and linear models, and the elastic net model performed very similarly to the baseline and linear models. We expected that all models with tuning would perform better than the models without tuning, as they are more complex. The failure in the mars model was the result of of too few terms, as mars is highly sensitive to them. Thus, the grid was not wide enough to capture stronger performance. The neural networks model performed just better than the linear model, suggesting that it was not work the time to run, as the linear model resulted in a performance similar to it, but with a significantly shorter runtime. We wanted to try to balance the runtime with accuracy, and did this by trying median levels of hidden units and epochs. Perhaps increasing epochs could have helped increase the performance, but would have significantly increased the runtime. 
 
-Random Forest was the third best performing model, but has a nearly identical RMSE score as the second best model. Interestingly, the Random Forest had a considerably faster run time and required a lower amount of trees than the Boosted Tree, but still performed just as well. It's best tuning parameters was also simpler than the Boosted Tree, with only 10 randomly selected predictors and minimal node size of 7. With it simpler parameters and shorter run time, we believe it's worth further refining the Random Forest model by narrowing the parameter ranges.
+Random Forest was the third best performing model, but has a nearly identical RMSE score as the second best model, the boosted tree model. Interestingly, the Random Forest had a considerably faster run time and required a lower amount of trees than the Boosted Tree, but still performed just as well. Its best tuning parameters was also simpler than the Boosted Tree, with only 10 randomly selected predictors and minimal node size of 7. With it simpler parameters and shorter run time, we believe it's worth further refining the Random Forest model by narrowing the parameter ranges. We also believed the boosted tree model was worth further investigating as it performed the second best. 
 
 K-Nearest Neighbors (kNN) was the fourth best performing model, with a considerably shorter run time compared to other models with similar or higher RMSE scores. The best neighbor parameter was at 15, indicating a good balance of bias and variance. Although kNN performed well, in comparison to better performing models, we decided not to further refine the model.
 
@@ -319,15 +319,29 @@ The model that performed the best in @tbl-best-models was the ensemble model, wi
 
 There also appears to be a relationship between run time and model performance. Given that the more intensive modeling approaches took hours to run, these also yielded lower RMSE values. In fact, the RMSE for the ensemble model was about half of the RMSE value for the null model, which acted as a benchmark/jumping off point.
 
-The boosted tree and random forest models were the next best models, respectively. Therefore, we decided to further refine these models below.
-
 ## Model Refinement :white_check_mark:
+
+The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
+
+```{r}
+#| label: tbl-best-models2
+#| tbl-cap: The Best of Each Model Ordered by RMSE Including Refined Models
+#| echo: false
+
+load(here("results/models_rmse2.rda")) 
+
+models_rmse2 %>%
+  mutate(
+    RMSE = round(RMSE, 5)
+  ) %>%
+  knitr::kable()
+```
 
 ### Boosted Tree
 
 ![Autoplot of Boosted Tree Tuned Parameters Results](./plots/bt_param_results.png){#fig-bt-param-results}
 
-Taking a closer look at the Boosted Tree model for performing second best with a RMSE value of 0.188 in @tbl-best-models, @fig-bt-param-results shows the model's specific combination of parameters. The RMSE values peak here and there, prompting us to adjust the parameter ranges based on those that yielded the lowest possible RMSE value in @fig-bt-param-results. To elaborate, `mtry` had low RMSE values close to 0, 75, 100, and 250. On the other hand, `trees` stayed close to 0 between 1500 and 2000, while a `learn_rate` greater than -2 produced better performance. Lastly, `min_n` between 5 and 40, with the exception of 25 through 30, yielded better results as well.
+Taking a closer look at the Boosted Tree model for performing second best with a RMSE value of 0.188 in @tbl-best-models, @fig-bt-param-results shows the model's specific combination of parameters. The RMSE values peak here and there, prompting us to adjust the parameter ranges based on those that yielded the lowest possible RMSE value in @fig-bt-param-results. To elaborate, mtry had low RMSE values close to 0, 75, 100, and 250. On the other hand, trees stayed close to 0 between 1500 and 2000, while a learn rate greater than -2 produced better performance. Lastly, a minimum node value between 5 and 40, with the exception of 25 through 30, yielded better results as well.
 
 To see the best possible combination of these four parameters, @tbl-bt-best-params organized the same information shown in @fig-bt-param-results.
 
@@ -346,7 +360,7 @@ best_bt_param_results %>%
   knitr::kable()
 ```
 
-Therefore, @tbl-bt-best-params shows that the best performing boosted tree model, as determined by the lowest mean or RMSE, has a combination of parameters that fell within the aforementioned ranges yielding low RMSE values. To further refine this model, the recipe was updated to include `step_unknown` and `step_novel` for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fit with the testing data. 
+Therefore, @tbl-bt-best-params shows that the best performing boosted tree model, as determined by the lowest mean or RMSE, has a combination of parameters that fell within the aforementioned ranges yielding low RMSE values. To further refine this model, the recipe was updated for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fit with the testing data. 
 
 ```{r}
 #| label: tbl-bt-comparison
@@ -372,7 +386,7 @@ All in all, @tbl-bt-comparison shows that the refined boosted tree model yielded
 ### Random Forest
 ![Autoplot of Random Forest Tuned Parameters Results](./plots/rf_param_results.png){#fig-rf-param-results}
 
-As the third best performing model with a RMSE value of 0.188, as seen in @tbl-best-models, we decided to further refine Random Forest by tuning its parameters and adding a more complex recipe. To do this, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, `mtry` seemed to have the lowest RMSE values from 5 to 15, `trees` seemed to have better RMSE results from 300 to 1000, and `min_n` had a few low RMSE values between the ranges 2 to 29.
+As the third best performing model with a RMSE value of 0.188, as seen in @tbl-best-models, we decided to further refine Random Forest by tuning its parameters and adding a more complex recipe. To do this, we first explored its original tuning results and parameters. In @fig-rf-param-results, we can see that the RMSE values are relatively low, with an occasional peak due to different parameter combinations. We adjusted the parameter ranges based on those that yielded the lowest RMSE values in @fig-rf-param-results. For example, mtry seemed to have the lowest RMSE values from 5 to 15, trees seemed to have better RMSE results from 300 to 1000, and minimum node values had a few low RMSE values between the ranges 2 to 29.
 
 However, we found that the autoplot was somewhat difficult to interpret, making it challenging to find exactly which parameter ranges gave the best RMSE results, thus we also looked for the original Random Forest model's best parameters. 
 
@@ -388,32 +402,20 @@ best_rf_param_results %>%
 
 ```
 
-In @tbl-rf-best-params, the best performing parameter combinations had a `mtry` range of 10 to 14, `trees` 200 to 950, and `min_n` 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model.
+In @tbl-rf-best-params, the best performing parameter combinations had a mtry range of 10 to 14, trees 200 to 950, and minimum node values 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model.
 
-Building onto the original random forest recipe, we decided to add `step_unknown` and `step_novel` for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fitting to the testing set. We also decided to add `step_corr` with a threshold at 0.9 to remove highly correlated numeric variables to prevent redundancy. Initially, we added `step_interact` between variables like `reviews_per_month` and `availability_365` to see if they'd be an indicator of `price`, however, with Random Forest, the model already finds interactions between variables automatically. Adding this step to recipe may be counterproductive as it may add noise to the model or result in a longer run time. 
+Building onto the original random forest recipe, we decided adjust for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fitting to the testing set. We also decided to add to remove highly correlated numeric variables with a threshold at 0.9 to prevent redundancy. Initially, we added interaction terms between variables like reviews per month and availability 365 to see if they'd be an indicator of price, however, with Random Forest, the model already finds interactions between variables automatically. Adding this step to recipe may be counterproductive as it may add noise to the model or result in a longer run time. 
 
-The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.
-
-```{r}
-#| label: tbl-best-models2
-#| tbl-cap: The Best of Each Model Ordered by RMSE Including Refined Models
-#| echo: false
-
-load(here("results/models_rmse2.rda")) 
-
-models_rmse2 %>%
-  mutate(
-    RMSE = round(RMSE, 5)
-  ) %>%
-  knitr::kable()
-```
+### Ensemble Model
 
 ![Blend of models in original ensemble model](plots/ensemble_blend_fig.png){#fig-ens1}
 
 ![Penalties in original ensemble model](plots/ensemble_blend_fig2.png){#fig-ens2}
 
 As seen in @tbl-best-models2, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in @fig-ens2, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in @fig-ens1, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building. 
+
 ![Blend of models in refined ensemble model](plots/ensemble_ref_blend_fig.png){#fig-ens3}
+
 
 ![Penalties in refined ensemble model](plots/ensemble_ref_blend_fig2.png){#fig-ens4}
 
