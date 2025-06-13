@@ -313,6 +313,10 @@ As seen in @tbl-best-models, the null model performed the worst by far. This is 
 
 
 
+Random Forest was the third best performing model, but has a nearly identical RMSE score as the second best model. Interestingly, the Random Forest had a considerably faster run time and required a lower amount of trees than the Boosted Tree, but still performed just as well. It's best tuning parameters was also simpler than the Boosted Tree, with only 10 randomly selected predictors and minimal node size of 7. With it simpler parameters and shorter run time, we believe it's worth further refining the Random Forest model by narrowing the parameter ranges.
+
+K-Nearest Neighbors (kNN) was the fourth best performing model, with a considerably shorter run time compared to other models with similar or higher RMSE scores. The best neighbor parameter was at 15, indicating a good balance of bias and variance. Although kNN performed well, in comparison to better performing models, we decided not to further refine the model.
+
 The model that performed the best in @tbl-best-models was the ensemble model, with an RMSE of 0.147. This makes sense as the ensemble model is the most complex, and is able to take the best aspects of multiple other models to increase its own accuracy. Further exploration of blend penalties and improvement of its constituent models could further improve its RMSE. Additionally, this ensemble model was only made up of the neural network model, linear model, elastic net model, and boosted tree model. Changing or adding models that performed better, like the random forest model, could also improve its performance.
 
 There also appears to be a relationship between run time and model performance. Given that the more intensive modeling approaches took hours to run, these also yielded lower RMSE values. In fact, the RMSE for the ensemble model was about half of the RMSE value for the null model, which acted as a benchmark/jumping off point.
