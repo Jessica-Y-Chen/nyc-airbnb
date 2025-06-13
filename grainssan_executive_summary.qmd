@@ -113,17 +113,8 @@ ensemble_metrics %>%
 This highlights the impact that transformation can have on performance metrics. Despite these limitations, the final model still performed better than the null baseline model and successfully utilized the strengths of both the refined boosted trees and random forests to handle non-linearity in the data. Overall, this illustrates the power of ensembling and careful transformation when developing a predictive model for Airbnb prices.
 
 
-
-
-
-
-
-
-
-
 ## Conclusion
-
-
+In conclusion, the final ensemble model, comprising of boosted tree and random forest models with a blend penalty of 0.0000000001, demonstrated a reasonable performance. However, its performance drops when transformed back to the original scale due to a few large outliers which heavily impacted metrics sensitive to large errors such as RMSE and R^2. Despite this, the MAE remained relatively low at $55, indicating strong predictive accuracy for most cases. Future work could focus on handling outliers, further tuning the refined models, or exploring additional predictors. Overall, while performance on the dollar scale was imperfect, the model demonstrated meaningful predictive power and offers a strong foundation for iterative improvement.
 
 ## References
 
