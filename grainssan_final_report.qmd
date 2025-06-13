@@ -473,7 +473,7 @@ Gomonov, D. (2019). New York City Airbnb Open Data. Kaggle. [https://www.kaggle.
 
 ## Comment on Generative AI Use :white_check_mark:
 
-For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. It also helped by building a skeleton we could build on when it came to writing. The generative AI tool we used was ChatGPT.
+For generative AI use, we used it to help write the code for creating the tables compiling the results of each model with their RMSEs, standard errors, runtimes, and best tuning parameters. It also helped by building a skeleton we could build on when it came to writing. The generative AI tool we used was ChatGPT. For README files, we used generative AI tools to help write up file names.
 
-Additionally, with four group members working on the same project directory, ChatGPT was used to troubleshoot issues with merging committed changes between pushes and pulls.
+Additionally, with four group members working on the same project directory, ChatGPT was used to troubleshoot issues with merging committed changes between pushes and pulls. 
 
