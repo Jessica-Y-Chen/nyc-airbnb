@@ -306,7 +306,7 @@ load(here("results/models_rmse.rda"))
 
 models_rmse %>%
   mutate(
-    RMSE = round(RMSE, 3)
+    RMSE = round(RMSE, 5)
   ) %>%
   knitr::kable()
 ```
@@ -317,24 +317,51 @@ The model that performed the best in @tbl-best-models was the ensemble model, wi
 
 ## Model Refinement
 
-### Boosted Tree
+### Boosted Tree :white_check_mark:
+
 ![Autoplot of Boosted Tree Tuned Parameters Results](./plots/bt_param_results.png){#fig-bt-param-results}
 
 Taking a closer look at the Boosted Tree model for performing second best with a RMSE value of 0.188 in @tbl-best-models, @fig-bt-param-results shows the model's specific combination of parameters. The RMSE values peak here and there, prompting us to adjust the parameter ranges based on those that yielded the lowest possible RMSE value in @fig-bt-param-results. To elaborate, `mtry` had low RMSE values close to 0, 75, 100, and 250. On the other hand, `trees` stayed close to 0 between 1500 and 2000, while a `learn_rate` greater than -2 produced better performance. Lastly, `min_n` between 5 and 40, with the exception of 25 through 30, yielded better results as well.
 
-To see the best possible combination of these four parameters, @tbl-bt-best-params organized the same information shown in @fig-bt-best-params.
+To see the best possible combination of these four parameters, @tbl-bt-best-params organized the same information shown in @fig-bt-param-results.
 
 ```{r}
 #| label: tbl-bt-best-params
-#| tbl-cap: Original Boosted Tree 
+#| tbl-cap: Best Hyperparameter Combinations for Boosted Tree Model Ordered by RMSE
 #| echo: false
 #| eval: true
 
 load(here("results/best_bt_param_results.rda"))
-best_bt_param_results %>% 
-  kable()
+
+best_bt_param_results %>%
+  mutate(
+    mean = round(mean, 4)
+  ) %>%
+  knitr::kable()
+```
+
+Therefore, @tbl-bt-best-params shows that the best performing boosted tree model, as determined by the lowest mean or RMSE, has a combination of parameters that fell within the aforementioned ranges yielding low RMSE values. To further refine this model, the recipe was updated to include `step_unknown` and `step_novel` for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fit with the testing data. 
+
+```{r}
+#| label: tbl-bt-comparison
+#| tbl-cap: Best Boosted Tree Model Compared to Refined Boosted Tree Model
+#| echo: false
+#| eval: true
+
+tibble(
+  `Model Type` = c("Boosted Tree Refined", "Boosted Tree"),
+  RMSE = c(0.1876, 0.1879),
+  `Standard Error` = c(0.00081, 0.00078),
+  `Runtime (s)` = c(15133.100, 10394.972),
+  `Best Tuning Params` = c(
+    "mtry = 37, trees = 1631, min_n = 5, learn_rate = 0.0236",
+    "mtry = 233, trees = 1555, min_n = 10, learn_rate = 0.0464"
+  )
+) %>% knitr::kable()
 
 ```
+
+All in all, @tbl-bt-comparison shows that the refined boosted tree model yielded better performance given the marginal decrease in RMSE values. Furthermore, the best combination of hyperparameters is detailed as well per model type.
 
 ### Random Forest
 ![Autoplot of Random Forest Tuned Parameters Results](./plots/rf_param_results.png){#fig-rf-param-results}
@@ -370,7 +397,7 @@ load(here("results/models_rmse2.rda"))
 
 models_rmse2 %>%
   mutate(
-    RMSE = round(RMSE, 3)
+    RMSE = round(RMSE, 5)
   ) %>%
   knitr::kable()
 ```

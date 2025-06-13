@@ -3090,7 +3090,7 @@ vertical-align: -.125em;
   </ul></li>
   <li><a href="#model-refinement" id="toc-model-refinement" class="nav-link" data-scroll-target="#model-refinement">Model Refinement</a>
   <ul>
-  <li><a href="#boosted-tree" id="toc-boosted-tree" class="nav-link" data-scroll-target="#boosted-tree">Boosted Tree</a></li>
+  <li><a href="#boosted-tree" id="toc-boosted-tree" class="nav-link" data-scroll-target="#boosted-tree">Boosted Tree <span class="emoji" data-emoji="white_check_mark">✅</span></a></li>
   <li><a href="#random-forest" id="toc-random-forest" class="nav-link" data-scroll-target="#random-forest">Random Forest</a></li>
   </ul></li>
   <li><a href="#final-model-analysis" id="toc-final-model-analysis" class="nav-link" data-scroll-target="#final-model-analysis">Final Model Analysis</a></li>
@@ -3492,7 +3492,7 @@ Table 3: The Best of Each Model Ordered by RMSE
 <table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <colgroup>
 <col style="width: 19%">
-<col style="width: 5%">
+<col style="width: 6%">
 <col style="width: 14%">
 <col style="width: 9%">
 <col style="width: 49%">
@@ -3509,84 +3509,84 @@ Table 3: The Best of Each Model Ordered by RMSE
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Ensemble</td>
-<td style="text-align: right;">0.147</td>
+<td style="text-align: right;">0.1471</td>
 <td style="text-align: right;">NA</td>
 <td style="text-align: right;">1331.580</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Boosted Tree</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1879</td>
 <td style="text-align: right;">0.00078</td>
 <td style="text-align: right;">10394.972</td>
 <td style="text-align: left;">mtry=233, trees=1555, min_n=10, learn_rate=0.0464</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Random Forest</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1883</td>
 <td style="text-align: right;">0.00076</td>
 <td style="text-align: right;">7413.987</td>
 <td style="text-align: left;">mtry=10, trees=850, min_n=7</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">SVM RBF</td>
-<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.1991</td>
 <td style="text-align: right;">0.00088</td>
 <td style="text-align: right;">43669.300</td>
 <td style="text-align: left;">cost=6.1970, rbf_sigma=0.0886</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">K-Nearest Neighbors</td>
-<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">0.2035</td>
 <td style="text-align: right;">0.00066</td>
 <td style="text-align: right;">3838.238</td>
 <td style="text-align: left;">neighbors=15</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">SVM Poly</td>
-<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">0.2047</td>
 <td style="text-align: right;">0.00104</td>
 <td style="text-align: right;">41315.200</td>
 <td style="text-align: left;">cost=10.7112, degree=3, scale_factor=0.0013</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Neural Networks</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2055</td>
 <td style="text-align: right;">0.00082</td>
 <td style="text-align: right;">4921.725</td>
 <td style="text-align: left;">hidden_units=1, penalty=1.0000, epochs=1000</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Linear</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2060</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">82.120</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Elastic Net</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2060</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">160.680</td>
 <td style="text-align: left;">penalty=0.0010, mixture=0.25</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Baseline</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2063</td>
 <td style="text-align: right;">0.00079</td>
 <td style="text-align: right;">88.910</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Mars</td>
-<td style="text-align: right;">0.214</td>
+<td style="text-align: right;">0.2143</td>
 <td style="text-align: right;">0.00085</td>
 <td style="text-align: right;">722.789</td>
 <td style="text-align: left;">num_terms=5, prod_degree=2</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Null</td>
-<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.3043</td>
 <td style="text-align: right;">0.00063</td>
 <td style="text-align: right;">91.070</td>
 <td style="text-align: left;">None</td>
@@ -3605,7 +3605,7 @@ Table 3: The Best of Each Model Ordered by RMSE
 <section id="model-refinement" class="level2">
 <h2 class="anchored" data-anchor-id="model-refinement">Model Refinement</h2>
 <section id="boosted-tree" class="level3">
-<h3 class="anchored" data-anchor-id="boosted-tree">Boosted Tree</h3>
+<h3 class="anchored" data-anchor-id="boosted-tree">Boosted Tree <span class="emoji" data-emoji="white_check_mark">✅</span></h3>
 <div id="fig-bt-param-results" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-bt-param-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -3617,12 +3617,12 @@ Figure 3: Autoplot of Boosted Tree Tuned Parameters Results
 </figure>
 </div>
 <p>Taking a closer look at the Boosted Tree model for performing second best with a RMSE value of 0.188 in <a href="#tbl-best-models" class="quarto-xref">Table 3</a>, <a href="#fig-bt-param-results" class="quarto-xref">Figure 3</a> shows the model’s specific combination of parameters. The RMSE values peak here and there, prompting us to adjust the parameter ranges based on those that yielded the lowest possible RMSE value in <a href="#fig-bt-param-results" class="quarto-xref">Figure 3</a>. To elaborate, <code>mtry</code> had low RMSE values close to 0, 75, 100, and 250. On the other hand, <code>trees</code> stayed close to 0 between 1500 and 2000, while a <code>learn_rate</code> greater than -2 produced better performance. Lastly, <code>min_n</code> between 5 and 40, with the exception of 25 through 30, yielded better results as well.</p>
-<p>To see the best possible combination of these four parameters, <a href="#tbl-bt-best-params" class="quarto-xref">Table 4</a> organized the same information shown in <strong>?@fig-bt-best-params</strong>.</p>
+<p>To see the best possible combination of these four parameters, <a href="#tbl-bt-best-params" class="quarto-xref">Table 4</a> organized the same information shown in <a href="#fig-bt-param-results" class="quarto-xref">Figure 3</a>.</p>
 <div class="cell">
 <div id="tbl-bt-best-params" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bt-best-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4: Original Boosted Tree
+Table 4: Best Hyperparameter Combinations for Boosted Tree Model Ordered by RMSE
 </figcaption>
 <div aria-describedby="tbl-bt-best-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -3631,13 +3631,13 @@ Table 4: Original Boosted Tree
 <col style="width: 5%">
 <col style="width: 6%">
 <col style="width: 6%">
-<col style="width: 11%">
+<col style="width: 12%">
 <col style="width: 8%">
-<col style="width: 11%">
-<col style="width: 10%">
+<col style="width: 12%">
+<col style="width: 7%">
 <col style="width: 3%">
-<col style="width: 10%">
-<col style="width: 23%">
+<col style="width: 11%">
+<col style="width: 24%">
 </colgroup>
 <thead>
 <tr class="header">
@@ -3661,7 +3661,7 @@ Table 4: Original Boosted Tree
 <td style="text-align: right;">0.0464159</td>
 <td style="text-align: left;">rmse</td>
 <td style="text-align: left;">standard</td>
-<td style="text-align: right;">0.1879377</td>
+<td style="text-align: right;">0.1879</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">0.0007821</td>
 <td style="text-align: left;">Preprocessor1_Model10</td>
@@ -3673,7 +3673,7 @@ Table 4: Original Boosted Tree
 <td style="text-align: right;">0.0879923</td>
 <td style="text-align: left;">rmse</td>
 <td style="text-align: left;">standard</td>
-<td style="text-align: right;">0.1890662</td>
+<td style="text-align: right;">0.1891</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">0.0007680</td>
 <td style="text-align: left;">Preprocessor1_Model05</td>
@@ -3685,7 +3685,7 @@ Table 4: Original Boosted Tree
 <td style="text-align: right;">0.0244844</td>
 <td style="text-align: left;">rmse</td>
 <td style="text-align: left;">standard</td>
-<td style="text-align: right;">0.1890684</td>
+<td style="text-align: right;">0.1891</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">0.0007737</td>
 <td style="text-align: left;">Preprocessor1_Model08</td>
@@ -3697,7 +3697,7 @@ Table 4: Original Boosted Tree
 <td style="text-align: right;">0.0035938</td>
 <td style="text-align: left;">rmse</td>
 <td style="text-align: left;">standard</td>
-<td style="text-align: right;">0.1907613</td>
+<td style="text-align: right;">0.1908</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">0.0007993</td>
 <td style="text-align: left;">Preprocessor1_Model04</td>
@@ -3709,7 +3709,7 @@ Table 4: Original Boosted Tree
 <td style="text-align: right;">0.3162278</td>
 <td style="text-align: left;">rmse</td>
 <td style="text-align: left;">standard</td>
-<td style="text-align: right;">0.1934281</td>
+<td style="text-align: right;">0.1934</td>
 <td style="text-align: right;">15</td>
 <td style="text-align: right;">0.0007518</td>
 <td style="text-align: left;">Preprocessor1_Model07</td>
@@ -3721,6 +3721,55 @@ Table 4: Original Boosted Tree
 </figure>
 </div>
 </div>
+<p>Therefore, <a href="#tbl-bt-best-params" class="quarto-xref">Table 4</a> shows that the best performing boosted tree model, as determined by the lowest mean or RMSE, has a combination of parameters that fell within the aforementioned ranges yielding low RMSE values. To further refine this model, the recipe was updated to include <code>step_unknown</code> and <code>step_novel</code> for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fit with the testing data.</p>
+<div class="cell">
+<div id="tbl-bt-comparison" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-bt-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 5: Best Boosted Tree Model Compared to Refined Boosted Tree Model
+</figcaption>
+<div aria-describedby="tbl-bt-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="do-not-create-environment cell caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 18%">
+<col style="width: 6%">
+<col style="width: 13%">
+<col style="width: 10%">
+<col style="width: 51%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model Type</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">Standard Error</th>
+<th style="text-align: right;">Runtime (s)</th>
+<th style="text-align: left;">Best Tuning Params</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Boosted Tree Refined</td>
+<td style="text-align: right;">0.1876</td>
+<td style="text-align: right;">0.00081</td>
+<td style="text-align: right;">15133.10</td>
+<td style="text-align: left;">mtry = 37, trees = 1631, min_n = 5, learn_rate = 0.0236</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Boosted Tree</td>
+<td style="text-align: right;">0.1879</td>
+<td style="text-align: right;">0.00078</td>
+<td style="text-align: right;">10394.97</td>
+<td style="text-align: left;">mtry = 233, trees = 1555, min_n = 10, learn_rate = 0.0464</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<p>All in all, <a href="#tbl-bt-comparison" class="quarto-xref">Table 5</a> shows that the refined boosted tree model yielded better performance given the marginal decrease in RMSE values. Furthermore, the best combination of hyperparameters is detailed as well per model type.</p>
 </section>
 <section id="random-forest" class="level3">
 <h3 class="anchored" data-anchor-id="random-forest">Random Forest</h3>
@@ -3740,7 +3789,7 @@ Figure 4: Autoplot of Random Forest Tuned Parameters Results
 <div id="tbl-rf-best-params" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-rf-best-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 5: Original Random Forest
+Table 6: Original Random Forest
 </figcaption>
 <div aria-describedby="tbl-rf-best-params-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -3832,21 +3881,21 @@ Table 5: Original Random Forest
 </figure>
 </div>
 </div>
-<p>In <a href="#tbl-rf-best-params" class="quarto-xref">Table 5</a>, the best performing parameter combinations had a <code>mtry</code> range of 10 to 14, <code>trees</code> 200 to 950, and <code>min_n</code> 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model.</p>
+<p>In <a href="#tbl-rf-best-params" class="quarto-xref">Table 6</a>, the best performing parameter combinations had a <code>mtry</code> range of 10 to 14, <code>trees</code> 200 to 950, and <code>min_n</code> 2 to 27. The parameters that have resulted in the best RMSE values also fall into the ranges from the autoplot observations, thus we decided to use these values to refine the new Random Forest model.</p>
 <p>Building onto the original random forest recipe, we decided to add <code>step_unknown</code> and <code>step_novel</code> for all nominal predictors to help the model handle missing categories and prepare it for unseen levels when fitting to the testing set. We also decided to add <code>step_corr</code> with a threshold at 0.9 to remove highly correlated numeric variables to prevent redundancy. Initially, we added <code>step_interact</code> between variables like <code>reviews_per_month</code> and <code>availability_365</code> to see if they’d be an indicator of <code>price</code>, however, with Random Forest, the model already finds interactions between variables automatically. Adding this step to recipe may be counterproductive as it may add noise to the model or result in a longer run time.</p>
 <p>The following table summarizes the key metrics for the top-performing models, including the new refined models, highlighting their RMSE, standard error, and best tuning parameters.</p>
 <div class="cell">
 <div id="tbl-best-models2" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-best-models2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 6: The Best of Each Model Ordered by RMSE Including Refined Models
+Table 7: The Best of Each Model Ordered by RMSE Including Refined Models
 </figcaption>
 <div aria-describedby="tbl-best-models2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
 <table class="do-not-create-environment cell caption-top table table-sm table-striped small">
 <colgroup>
 <col style="width: 21%">
-<col style="width: 5%">
+<col style="width: 6%">
 <col style="width: 14%">
 <col style="width: 9%">
 <col style="width: 48%">
@@ -3863,105 +3912,105 @@ Table 6: The Best of Each Model Ordered by RMSE Including Refined Models
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">Ensemble Refined</td>
-<td style="text-align: right;">0.113</td>
+<td style="text-align: right;">0.1129</td>
 <td style="text-align: right;">NA</td>
 <td style="text-align: right;">1651.880</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Ensemble</td>
-<td style="text-align: right;">0.147</td>
+<td style="text-align: right;">0.1471</td>
 <td style="text-align: right;">NA</td>
 <td style="text-align: right;">1331.580</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Random Forest Refined</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1875</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">9345.720</td>
 <td style="text-align: left;">mtry=13, trees=928, min_n=5</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Boosted Tree Refined</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1876</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">15133.100</td>
 <td style="text-align: left;">mtry=37, trees=1631, min_n=5, learn_rate=0.0236</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Boosted Tree</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1879</td>
 <td style="text-align: right;">0.00078</td>
 <td style="text-align: right;">10394.972</td>
 <td style="text-align: left;">mtry=233, trees=1555, min_n=10, learn_rate=0.0464</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Random Forest</td>
-<td style="text-align: right;">0.188</td>
+<td style="text-align: right;">0.1883</td>
 <td style="text-align: right;">0.00076</td>
 <td style="text-align: right;">7413.987</td>
 <td style="text-align: left;">mtry=10, trees=850, min_n=7</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">SVM RBF</td>
-<td style="text-align: right;">0.199</td>
+<td style="text-align: right;">0.1991</td>
 <td style="text-align: right;">0.00088</td>
 <td style="text-align: right;">43669.300</td>
 <td style="text-align: left;">cost=6.1970, rbf_sigma=0.0886</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">K-Nearest Neighbors</td>
-<td style="text-align: right;">0.203</td>
+<td style="text-align: right;">0.2035</td>
 <td style="text-align: right;">0.00066</td>
 <td style="text-align: right;">3838.238</td>
 <td style="text-align: left;">neighbors=15</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">SVM Poly</td>
-<td style="text-align: right;">0.205</td>
+<td style="text-align: right;">0.2047</td>
 <td style="text-align: right;">0.00104</td>
 <td style="text-align: right;">41315.200</td>
 <td style="text-align: left;">cost=10.7112, degree=3, scale_factor=0.0013</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Neural Networks</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2055</td>
 <td style="text-align: right;">0.00082</td>
 <td style="text-align: right;">4921.725</td>
 <td style="text-align: left;">hidden_units=1, penalty=1.0000, epochs=1000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Linear</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2060</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">82.120</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Elastic Net</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2060</td>
 <td style="text-align: right;">0.00081</td>
 <td style="text-align: right;">160.680</td>
 <td style="text-align: left;">penalty=0.0010, mixture=0.25</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Baseline</td>
-<td style="text-align: right;">0.206</td>
+<td style="text-align: right;">0.2063</td>
 <td style="text-align: right;">0.00079</td>
 <td style="text-align: right;">88.910</td>
 <td style="text-align: left;">None</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Mars</td>
-<td style="text-align: right;">0.214</td>
+<td style="text-align: right;">0.2143</td>
 <td style="text-align: right;">0.00085</td>
 <td style="text-align: right;">722.789</td>
 <td style="text-align: left;">num_terms=5, prod_degree=2</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Null</td>
-<td style="text-align: right;">0.304</td>
+<td style="text-align: right;">0.3043</td>
 <td style="text-align: right;">0.00063</td>
 <td style="text-align: right;">91.070</td>
 <td style="text-align: left;">None</td>
@@ -3994,7 +4043,7 @@ Figure 6: Penalties in original ensemble model
 </figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#tbl-best-models2" class="quarto-xref">Table 6</a>, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in <a href="#fig-ens2" class="quarto-xref">Figure 6</a>, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in <a href="#fig-ens1" class="quarto-xref">Figure 5</a>, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building.</p>
+<p>As seen in <a href="#tbl-best-models2" class="quarto-xref">Table 7</a>, the best performing model by far was the refined ensemble model, with an RMSE of 0.113. This was a significant improvement over the original ensemble model, which had an RMSE of 0.147. We chose to further refine the ensemble model as it performed the best out of all the original models. We refined it by first expanding the possible tested penalties to smaller values, as in <a href="#fig-ens2" class="quarto-xref">Figure 6</a>, we can observe that higher penalty values performed significantly worse, and the penalty value of the best performing ensemble model was 0.001. We also refined which model types were utilized in the ensemble model building process, as in <a href="#fig-ens1" class="quarto-xref">Figure 5</a>, we can observe that in the original ensemble model, despite having 4 different models that were added to the stack (NN, LM, EN, BT), only the boosted tree and neural networks models made it into the final best performing ensemble models. Thus, for the new refined ensemble model, we removed the linear and elastic net models from the stack. We kept the neural networks model and the boosted tree model, and also added the refined random forest model, as random forest was the third best performing model in the original building.</p>
 <div id="fig-ens3" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ens3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -4026,7 +4075,7 @@ Figure 8: Penalties in refined ensemble model
 <div id="tbl-log" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 7: Performance Metrics of Final Model on Log10 Scale
+Table 8: Performance Metrics of Final Model on Log10 Scale
 </figcaption>
 <div aria-describedby="tbl-log-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -4075,12 +4124,12 @@ Figure 9: Observed vs predicted values for Price (log10)
 </figcaption>
 </figure>
 </div>
-<p>As seen in <a href="#tbl-log" class="quarto-xref">Table 7</a>, it appears that the model on a log10 scale is fairly accurate. Its RMSE is around 0.185, which outperforms all of the different model types we previously tried except for the two ensemble models. Notably, it performed significantly worse than the two ensemble models, which had RMSEs of 0.113 and 0.147. This suggests that the ensemble models may have been overfitted to the training data. The MAE suggests that the average absolute error is around 0.13, which also suggests the model is fairly accurate. The R^2 of 0.619 states that around 61.9% of the variation in the outcome is explained by the model, which means the model is moderately accurate/strong. The MAPE states that our model predictions are off by around 6.3% on average, which also suggests the model is quite strong. Finally, around 80.6% of the predicted values are within 10% of the true value, which is very good. As seen in <a href="#fig-ens5" class="quarto-xref">Figure 9</a>, there are some notable outliers where the actual price log 10 is higher than the predicted price log 10, but overall it fits relatively well around the line.</p>
+<p>As seen in <a href="#tbl-log" class="quarto-xref">Table 8</a>, it appears that the model on a log10 scale is fairly accurate. Its RMSE is around 0.185, which outperforms all of the different model types we previously tried except for the two ensemble models. Notably, it performed significantly worse than the two ensemble models, which had RMSEs of 0.113 and 0.147. This suggests that the ensemble models may have been overfitted to the training data. The MAE suggests that the average absolute error is around 0.13, which also suggests the model is fairly accurate. The R^2 of 0.619 states that around 61.9% of the variation in the outcome is explained by the model, which means the model is moderately accurate/strong. The MAPE states that our model predictions are off by around 6.3% on average, which also suggests the model is quite strong. Finally, around 80.6% of the predicted values are within 10% of the true value, which is very good. As seen in <a href="#fig-ens5" class="quarto-xref">Figure 9</a>, there are some notable outliers where the actual price log 10 is higher than the predicted price log 10, but overall it fits relatively well around the line.</p>
 <div class="cell">
 <div id="tbl-fin" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-fin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 8: Performance Metrics of Final Model on Original Scale
+Table 9: Performance Metrics of Final Model on Original Scale
 </figcaption>
 <div aria-describedby="tbl-fin-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -4129,8 +4178,8 @@ Figure 10: Observed vs predicted values for Price
 </figcaption>
 </figure>
 </div>
-<p>After transforming the values back to the original scale, our model appears to be performing much more poorly. As seen in <a href="#tbl-fin" class="quarto-xref">Table 8</a>, its RMSE is around 238, showing that on average, predicted prices deviate from actual values by $238, which is very high. However, it seems as this is due to a couple very large outliers, as the MAE is much lower, at $55. This states the average absolute error is around $55, and MAE is much less sensitive to large errors than RMSE. The R^2, however, also suggests that our model performs quite poorly, stating that only 13.9% of the variation in the outcome is explained by the model. Additionally, the MAPE suggests our model predictions are off by 30.7% on average, which is quite high. Finally, only around 24.2% of our predicted prices are within 10% of the original price value. This suggests that when transformed back to the original scale of dollars, our model performs quite poorly. As seen in <a href="#fig-ens6" class="quarto-xref">Figure 10</a>, it appears that this is due to a couple extreme, very expensive outliers. Because of these large outliers and respective large errors in prediction, it brings our overall model predictive accuracy down.</p>
-<p>However, although the model performed poorly on the original data, it was still worth the effort of building the predictive model. It still performed significantly better than the null model in <a href="#tbl-best-models2" class="quarto-xref">Table 6</a>, which had an RMSE on the log 10 scale of 0.304, which was significantly worse than the 0.185 of the final model in <a href="#tbl-log" class="quarto-xref">Table 7</a>. The features of the final ensemble model that made it the best were the fact that it was able to leverage the best aspects of the best performing models, boosted tree and random forest. The boosted tree and random forest models that comprised the ensemble model also seemed to have performed the best as they are good at fitting nonlinearity.</p>
+<p>After transforming the values back to the original scale, our model appears to be performing much more poorly. As seen in <a href="#tbl-fin" class="quarto-xref">Table 9</a>, its RMSE is around 238, showing that on average, predicted prices deviate from actual values by $238, which is very high. However, it seems as this is due to a couple very large outliers, as the MAE is much lower, at $55. This states the average absolute error is around $55, and MAE is much less sensitive to large errors than RMSE. The R^2, however, also suggests that our model performs quite poorly, stating that only 13.9% of the variation in the outcome is explained by the model. Additionally, the MAPE suggests our model predictions are off by 30.7% on average, which is quite high. Finally, only around 24.2% of our predicted prices are within 10% of the original price value. This suggests that when transformed back to the original scale of dollars, our model performs quite poorly. As seen in <a href="#fig-ens6" class="quarto-xref">Figure 10</a>, it appears that this is due to a couple extreme, very expensive outliers. Because of these large outliers and respective large errors in prediction, it brings our overall model predictive accuracy down.</p>
+<p>However, although the model performed poorly on the original data, it was still worth the effort of building the predictive model. It still performed significantly better than the null model in <a href="#tbl-best-models2" class="quarto-xref">Table 7</a>, which had an RMSE on the log 10 scale of 0.304, which was significantly worse than the 0.185 of the final model in <a href="#tbl-log" class="quarto-xref">Table 8</a>. The features of the final ensemble model that made it the best were the fact that it was able to leverage the best aspects of the best performing models, boosted tree and random forest. The boosted tree and random forest models that comprised the ensemble model also seemed to have performed the best as they are good at fitting nonlinearity.</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
@@ -4158,11 +4207,11 @@ Figure 10: Observed vs predicted values for Price
 </section>
 <section id="missingness-1" class="level3">
 <h3 class="anchored" data-anchor-id="missingness-1">Missingness</h3>
-<p>As seen in <a href="#tbl-missing" class="quarto-xref">Table 9</a>, there are no missing values present in the dataset. Therefore, there is no reason to further impute or clean the data to address missingness specifically.</p>
+<p>As seen in <a href="#tbl-missing" class="quarto-xref">Table 10</a>, there are no missing values present in the dataset. Therefore, there is no reason to further impute or clean the data to address missingness specifically.</p>
 <div id="tbl-missing" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 9: Number of Missing Values for each Variable
+Table 10: Number of Missing Values for each Variable
 </figcaption>
 <div aria-describedby="tbl-missing-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
@@ -4174,11 +4223,11 @@ Table 9: Number of Missing Values for each Variable
 </section>
 <section id="cleaning" class="level3">
 <h3 class="anchored" data-anchor-id="cleaning">Cleaning</h3>
-<p><a href="#tbl-summary" class="quarto-xref">Table 10</a> shows the initial summary statistics and description of each variable in the dataset.</p>
+<p><a href="#tbl-summary" class="quarto-xref">Table 11</a> shows the initial summary statistics and description of each variable in the dataset.</p>
 <div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 10: Summary of each Variable
+Table 11: Summary of each Variable
 </figcaption>
 <div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div>
@@ -4187,7 +4236,7 @@ Table 10: Summary of each Variable
 </div>
 </figure>
 </div>
-<p>The dataset appears to be in relatively good shape, as seen in <a href="#tbl-summary" class="quarto-xref">Table 10</a>, though it still could use some tidying based on the following observations:</p>
+<p>The dataset appears to be in relatively good shape, as seen in <a href="#tbl-summary" class="quarto-xref">Table 11</a>, though it still could use some tidying based on the following observations:</p>
 <ul>
 <li><p><strong>Character variables:</strong> <code>Gender</code>, <code>Occupation</code>, <code>Smoking</code>, <code>Family History of Anxiety</code>, <code>Dizziness</code>, <code>Medication</code>, and <code>Recent Major Life Event</code> are all <code>character</code> variables but would be more useful as factors.</p></li>
 <li><p><strong>Naming:</strong> Columns like <code>Sleep Hours</code>, <code>Physical Activity (hrs/week)</code>, <code>Caffeine Intake (mg/day)</code>, and others have spaces and/or parentheses in the name. Therefore, these should be renamed to avoid issues later on.</p></li>
