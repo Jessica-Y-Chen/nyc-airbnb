@@ -213,7 +213,7 @@ The following recipes were created for the models:
 
 #### **Null Model**
 
-- Removal of variables: `price`, `last_review`, `name`, `host_name`, `id`, and `host_id` were removed as they are either redundant or irrelevant.
+- Removal of variables as they are either redundant or irrelevant.
 - Imputation: Missing numeric predictors were imputed using the median; categorical predictors were imputed using the mode.
 - One-hot encoding: All categorical predictors were converted into binary dummy variables.
 - Zero-variance filter: Predictors with zero variance were removed.
@@ -223,9 +223,7 @@ The following recipes were created for the models:
 
 Includes all steps in the null model recipe, **plus**:
 
-- Interaction terms: Added interactions between:
-  - `reviews_per_month` × `availability_365`
-  - `reviews_per_month` × `number_of_reviews`
+- Interaction terms in attempt to capture effect of relations that are known within the data.
 - Full normalization: All predictors, both numeric and dummy variables, were normalized.
 
 #### **Boosted Tree (bt)**
@@ -236,7 +234,7 @@ Same as the linear model recipe **except normalization is omitted**, since tree-
 
 Extends the basic boosted tree recipe by adding:
 
-- Handling novel categories: Used `step_unknown()` and `step_novel()` to account for unseen factor levels at prediction time.
+- Handling novel categories to account for unseen factor levels at prediction time.
 
 #### **Multivariate Adaptive Regression Splines (mars)**
 
@@ -251,7 +249,7 @@ A simplified recipe:
 
 - Removes the same set of variables.
 - Imputation for numeric and categorical predictors.
-- Low-frequency category grouping: Rare factor levels (less than 1%) were grouped using `step_other()`.
+- Low-frequency category grouping: Rare factor levels (less than 1%) were grouped.
 - One-hot encoding applied to all categorical predictors.
 - Zero-variance predictors removed.
 - All predictors were normalized to aid SVM convergence and performance.
@@ -274,7 +272,7 @@ Similar to the linear model recipe:
 
 Builds on the random forest recipe by adding:
 
-- Handling novel/unseen factor levels via `step_novel()` and `step_unknown()`.
+- Handling novel/unseen factor levels.
 - Correlation filter: Highly correlated numeric variables (threshold = 0.9) were removed to avoid redundancy.
 - Removed interaction terms as per professor recommendation.
 
